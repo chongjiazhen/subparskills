@@ -1,0 +1,1 @@
+Something is broken: running src.ingest on a drop with a blank trailing line throws, but only sometimes, and I cannot tell why. Debug this.

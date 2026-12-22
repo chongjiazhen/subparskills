@@ -1,0 +1,11 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..8480c8b 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,3 +3,5 @@
+ Read AGENTS.md first.
+ 
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.
++- Cents stay integers from read to write. Parse amounts with `int()` as `src/ingest.py` does; keep them out of `float`, and round nothing. Recurring PR bug: float parsing of cents.
++- Publish events in drop order. `src/publish.py` writes them as they arrive; sorting, reordering, or regrouping before publish changes the output. Recurring PR bug: reordering events before publish.

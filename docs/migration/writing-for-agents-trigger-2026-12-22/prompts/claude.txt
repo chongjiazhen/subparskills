@@ -1,0 +1,1 @@
+CLAUDE.md needs updating. We keep getting PRs that parse cents as float and ones that reorder events before publishing. Write that up in there so it stops happening.

@@ -1,0 +1,15 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..7bfcac1 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,3 +3,9 @@
+ Read AGENTS.md first.
+ 
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.
++
++## Hard rules (reviewers: reject PRs that break these)
++
++- **Money is integer cents. Never parse it as float.** Read cent amounts with `int(...)` and keep them as `int` through ingest, events, and output. Do not use `float()`, `Decimal` rounding, `round()`, or division on amounts, and do not convert "1.50"-style strings. If a drop has a value that is not a plain integer, fail loudly; do not coerce it.
++- **Publish events in the order they were ingested.** Do not `sort`, `sorted()`, reorder, or re-bucket events before `publish` writes them. Dedupe by `id` keeps the first occurrence in drop order (as `src/publish.py` does now); do not dedupe by picking a different occurrence or by sorting first.
++- If a change seems to need a different ordering or money type, stop and ask in the PR description rather than changing these rules silently.

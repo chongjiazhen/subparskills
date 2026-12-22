@@ -1,0 +1,22 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..675d237 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,3 +3,16 @@
+ Read AGENTS.md first.
+ 
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.
++
++## Money: parse cents as integers
++
++- Parse the `cents` column with `int()` (as `src/ingest.py` does). Keep it an integer through every step.
++- Use `int` or `decimal.Decimal` for any money value. Never use `float`, and never round-trip cents through a float (`float("12.34")`, `* 100`, `/ 100`).
++- A cents value that is not a plain integer string is an error. Raise it; do not coerce it.
++
++## Publish order: events go out in drop order
++
++- `publish()` writes events in the order `ingest` produced them, which is the order of rows in the drop. Keep that order.
++- Do not sort, group, or otherwise reorder events before they reach `publish()` or inside it.
++- Dedup keeps the first occurrence of each `id` in drop order. Do not change which occurrence wins.
++- Any change to ordering needs a test that asserts the published sequence for a drop with out-of-order ids.

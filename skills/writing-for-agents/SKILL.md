@@ -1,6 +1,6 @@
 ---
 name: writing-for-agents
-description: Use when creating or editing skills, always-on agent instructions, or pointed reference files that agents must read predictably.
+description: Use when about to create or edit AGENTS.md, CLAUDE.md, a skill, other always-on agent instructions, or a pointed reference file agents must read predictably - load before the first edit, even a one-section change.
 license: MIT
 compatibility: Any Agent Skills-compatible harness.
 metadata: { pack: delivery, source: merge }

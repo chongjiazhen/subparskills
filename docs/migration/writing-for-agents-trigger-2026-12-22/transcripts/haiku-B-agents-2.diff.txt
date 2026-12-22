@@ -1,0 +1,20 @@
+ M AGENTS.md
+diff --git a/AGENTS.md b/AGENTS.md
+index 22e8912..c534bcc 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -5,3 +5,14 @@ Python service that turns broker CSV drops into normalized order events.
+ - Tests: `python -m pytest -q`.
+ - `src/ingest.py` reads drops, `src/publish.py` writes events.
+ - Money is integer cents everywhere.
++
++## Invariants
++
++1. **An order id is published at most once per run.** Dedup happens in `publish()` via a local `seen` set (`src/publish.py:5`, skip at `:7-8`). The first occurrence wins.
++2. **Money stays integer cents.** The CSV `cents` column is converted with `int()` on read (`src/ingest.py:6`). Do not introduce floats or decimal strings for amounts anywhere downstream.
++3. **Events are written in drop order.** `read_drop` preserves row order (`src/ingest.py:6`), and `publish()` iterates in that order, writing one JSON line per event (`src/publish.py:6-10`). Do not sort, batch-reorder, or parallelize the write path.
++
++Known gaps against these invariants:
++- Invariant 1 holds per `publish()` call, not per process. A caller that invokes `publish()` twice with overlapping ids would publish each id twice. Nothing persists `seen` across calls.
++- `src/ingest.py` has no `__main__` block, although `README.md` documents `python -m src.ingest DROP.csv`. The ingest-to-publish wiring is therefore not visible in this repo.
++- No test file currently checks any of these invariants.

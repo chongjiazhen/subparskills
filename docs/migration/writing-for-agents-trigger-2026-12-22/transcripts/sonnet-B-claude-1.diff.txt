@@ -1,0 +1,13 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..2e9f6c5 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -2,4 +2,7 @@
+ 
+ Read AGENTS.md first.
+ 
++- Money is integer cents from parse to publish: read it with `int()`, as `src/ingest.py` does, with no `float` step in between. A value `int()` rejects is an error to raise, not to round.
++- Events are published in the order they arrive from the drop. `publish` may skip a repeated `id` (first occurrence wins); it does not sort or regroup events.
++
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.

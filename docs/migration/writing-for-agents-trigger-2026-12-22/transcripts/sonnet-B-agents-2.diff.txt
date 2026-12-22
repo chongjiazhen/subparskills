@@ -1,0 +1,16 @@
+ M AGENTS.md
+diff --git a/AGENTS.md b/AGENTS.md
+index 22e8912..def0730 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -4,4 +4,9 @@ Python service that turns broker CSV drops into normalized order events.
+ 
+ - Tests: `python -m pytest -q`.
+ - `src/ingest.py` reads drops, `src/publish.py` writes events.
+-- Money is integer cents everywhere.
++
++## Invariants
++
++- **An order id is published at most once per run.** The `seen` set in `publish` (`src/publish.py`) enforces this, keeping the first occurrence. It lasts one call, so give each run a single `publish` call.
++- **Money stays integer cents.** `read_drop` (`src/ingest.py`) parses `cents` with `int()`; keep all later arithmetic and output in integers.
++- **Events are written in drop order.** `read_drop` returns rows in file order and `publish` writes them as it iterates. Keep any step between them order-preserving (`sort_keys` only orders the keys within one line).

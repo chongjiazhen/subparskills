@@ -1,0 +1,15 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..da18a7a 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,3 +3,9 @@
+ Read AGENTS.md first.
+ 
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.
++
++## Hard rules (recurring PR mistakes)
++
++- **Money is integer cents. Never parse cents as float.** No `float()`, no `Decimal` arithmetic on cent columns, no `round()` or `/ 100` to convert. Parse with `int()` at the ingest boundary (`src/ingest.py` already does this) and keep integers through every later step. A PR that introduces a float anywhere on the money path is wrong, even if the tests pass.
++- **Never reorder events before publishing.** `src/publish.py` must emit events in the order they came out of ingest. Do not `sort`, `sorted()`, re-key, or batch-and-regroup events ahead of `publish()`. Dedup keeps the first occurrence and must not change relative order. If an ordering change looks needed, raise it as a question first; do not ship it as a side effect of another fix.
++- Before opening a PR that touches ingest or publish, check both rules explicitly and say so in the PR description.

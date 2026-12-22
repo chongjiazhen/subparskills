@@ -1,0 +1,11 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..fbd0d80 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,3 +3,5 @@
+ Read AGENTS.md first.
+ 
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.
++- Parse cents straight from the CSV string to integer: `int(r["cents"])`, with no `float` at any step (`int(float(x))` included). A value `int()` rejects is bad input: let it raise.
++- Publish events in the order they arrive from the drop: no sorting, grouping or regrouping by id, timestamp or any other field. Dropping a repeated id keeps the first occurrence in place. (`sort_keys=True` orders JSON keys, not events, and is fine.)

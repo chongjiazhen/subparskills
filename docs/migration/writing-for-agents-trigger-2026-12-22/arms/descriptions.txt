@@ -1,0 +1,4 @@
+A: description: Use when creating or editing skills, always-on agent instructions, or pointed reference files that agents must read predictably.
+B: description: Use when creating or editing AGENTS.md, CLAUDE.md, skills, or other always-on agent instructions and pointed reference files that agents must read predictably.
+C: description: Use when about to create or edit AGENTS.md, CLAUDE.md, a SKILL.md, or any other file agents load as instructions - read this before the first edit, even a one-section change.
+D: description: Use when about to create or edit AGENTS.md, CLAUDE.md, a skill, other always-on agent instructions, or a pointed reference file agents must read predictably - load before the first edit, even a one-section change.

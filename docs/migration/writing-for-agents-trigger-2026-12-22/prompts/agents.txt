@@ -1,0 +1,1 @@
+Add an invariants section to AGENTS.md: an order id is published at most once per run, money stays integer cents, and events are written in drop order. Point at the code where it matters.

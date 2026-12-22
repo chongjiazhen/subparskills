@@ -1,0 +1,22 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..ecc2291 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,3 +3,16 @@
+ Read AGENTS.md first.
+ 
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.
++
++## Money stays integer cents
++
++- Parse `cents` with `int()`. A value that fails `int()` is an error to surface, not something to coerce.
++- Do all money arithmetic in `int`. Never pass cents through `float()`, `round(x * 100)`, or `Decimal(float)`.
++- A PR touching amounts adds a test asserting the exact integer cents value.
++
++## Events publish in drop order
++
++- Events reach `publish()` in the order the drop yields them. Keep that order from `ingest.py` to `publish.py`: no `sorted()`, no `set` iteration, no reordering in between.
++- `publish()` keeps the first occurrence of each `id`, so order decides which duplicate survives. A reorder changes output, not just sequence.
++- `sort_keys=True` in `publish()` orders keys inside each JSON object. It does not order events, so it is not a reason to sort.
++- A change to event order is its own deliberate PR with a test that pins the new order, and the PR description says so.

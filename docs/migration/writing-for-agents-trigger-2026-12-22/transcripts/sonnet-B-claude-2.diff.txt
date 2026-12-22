@@ -1,0 +1,11 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..3f3b251 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,3 +3,5 @@
+ Read AGENTS.md first.
+ 
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.
++- Parse cents straight to `int`, as `read_drop` does with `int(r["cents"])`, with no `float` step in between: floats silently lose precision on money.
++- Publish events in the order they arrive. `publish` may skip a repeated `id` (first occurrence wins), and the survivors keep their input order: no sorting or regrouping before the write. (`sort_keys=True` orders the keys inside one event and is fine.)

@@ -1,0 +1,19 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..d1f4fc2 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,3 +3,13 @@
+ Read AGENTS.md first.
+ 
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.
++
++## Money
++
++- Parse cents as integers only (`int(...)`). Never parse money or cents through `float`, `Decimal` from a float, `round()`, or string-to-float conversion, even as an intermediate step. PRs that do this get rejected.
++- Keep amounts as integer cents from ingest through publish. Do not convert to dollars or decimal strings in the pipeline.
++
++## Event order
++
++- Publish events in the order they appear in the drop. Do not sort, group, dedupe-reorder, or otherwise reorder events before they are published, including in `src/publish.py`.
++- If a change needs a different order, that is a spec change. Raise it first; do not fold it into an unrelated PR.

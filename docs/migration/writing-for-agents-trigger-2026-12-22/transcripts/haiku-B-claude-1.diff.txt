@@ -1,0 +1,27 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..37c6557 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,3 +3,21 @@
+ Read AGENTS.md first.
+ 
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.
++
++## Hard rules (recurring PR mistakes)
++
++These have been broken repeatedly. Reject any PR that violates them, and do not "fix" them in passing.
++
++### 1. Money is integer cents, never float
++
++- Parse amounts with `int()` on the cents field, as `src/ingest.py` does. Never `float()`, never `round()`, never `x * 100` / `x / 100` on money, and never parse a decimal string like `"12.34"` into a float to split it into cents.
++- Keep money as `int` from ingest through publish. Format for display only at the edge.
++- If a value is not an integer string, raise an error. Do not coerce it, truncate it, or round it.
++- **Why:** float cents drift (`0.1 + 0.2`, `1.005`), so totals and events stop matching the broker's drop.
++
++### 2. Publish events in drop order
++
++- Events are published in the order they appear in the source drop. Do not sort, reorder, group, or batch them ahead of `src/publish.py`.
++- Deduplication keeps the first occurrence of an id (as `publish()` does now). Do not switch to last-wins or to sorting-then-dedup.
++- If a change seems to need a different order (by timestamp, by account, and so on), stop and raise it. Do not reorder silently.
++- **Why:** downstream consumers rely on the drop's sequence, and a reordered publish looks valid but silently changes event history.

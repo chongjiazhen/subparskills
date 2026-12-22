@@ -1,0 +1,11 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..30f932a 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,3 +3,5 @@
+ Read AGENTS.md first.
+ 
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.
++- Parse cents straight from the CSV string with `int()`, and keep them `int` through to output. A value like `"12.5"` must raise: going through `float` (`int(float(x))`) silently truncates or loses precision.
++- Publish events in the order they were read from the drop. Never sort, group or regroup them before writing; skipping a repeated `id` (keeping the first) is fine. `sort_keys=True` orders the keys inside one event and is unaffected.

@@ -1,0 +1,20 @@
+ M CLAUDE.md
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 778909d..5d84112 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -3,3 +3,14 @@
+ Read AGENTS.md first.
+ 
+ - Fixtures under `tests/fixtures/` are real drops with ids scrambled; never regenerate them.
++
++## Money
++
++- Amounts stay integer cents from parse to publish. `src/ingest.py` parses `cents` with `int()`; keep that.
++- A non-integer amount is an error. Don't coerce it with `float()`, `round()`, or `Decimal(float)`. Cents parsed as float break exact totals.
++
++## Event order
++
++- Publish events in the order they arrived in the drop. Ingest, dedupe, and `src/publish.py` all preserve that order.
++- Dedupe keeps the first occurrence where it sits. Don't sort, group, or reorder events before publishing.
++- `sort_keys=True` orders JSON keys inside each event, not events. Leave it alone.
