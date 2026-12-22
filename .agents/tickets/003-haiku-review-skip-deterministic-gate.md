@@ -1,6 +1,6 @@
 # 003: A weaker model cannot skip `implement`'s per-task review
 
-Status: ready-for-agent
+Status: ready-for-human
 Claimed by: -
 Claimed at: -
 Blocked by: None
@@ -51,3 +51,16 @@ Queued: 2026-09-08T13:59:32+00:00.
 
 ## Evidence
 
+Recorded 2026-12-22T04:52:16+00:00. Stopped at the first criterion; no candidate written.
+
+- The skip does not reproduce on the current haiku (`claude-haiku-5-5`): 2 of
+  2 baseline cells dispatched a separate reviewer per task and recorded each
+  task done only after its review.
+- Report and evidence: `docs/migration/implement-review-gate-ab-2026-12-22.md`
+  and its directory.
+- haiku-4.5 was not re-run, so the 2026-09-08 observation stands for it.
+- Operator decision 2026-12-22: keep open. The target is the weak-model tier,
+  not one haiku version: haiku-4.5 and the haiku-class models served through
+  freellmapi. claude-haiku-5-5 passing does not close it.
+- Next: name the freellmapi models to test (the roster decision in ticket 005),
+  then reproduce the skip on one of them before writing a candidate.

@@ -1,8 +1,8 @@
 # 007: Record eli5 and i-have-adhd as excluded neighbors of `wait-what`
 
-Status: ready-for-agent
-Claimed by: -
-Claimed at: -
+Status: done
+Claimed by: claude-opus-5-6
+Claimed at: 2026-12-22T04:52:16+00:00
 Blocked by: None
 
 ## Outcome
@@ -27,15 +27,23 @@ Queued: 2026-11-18T12:44:30+00:00.
 
 ## Acceptance criteria
 
-- [ ] The two `exclude` rows from the brief are added to the decision table in
+- [x] The two `exclude` rows from the brief are added to the decision table in
       `PROVENANCE.md`, in the format of the existing
       `ucsandman/claude-skills` exclude row.
-- [ ] The brief is committed alongside, since the rows cite its crib
+- [x] The brief is committed alongside, since the rows cite its crib
       candidates.
-- [ ] `python -m pytest -q` passes after the edit.
-- [ ] Out of scope: any change to `skills/wait-what/SKILL.md`. The three crib
+- [x] `python -m pytest -q` passes after the edit.
+- [x] Out of scope: any change to `skills/wait-what/SKILL.md`. The three crib
       candidates in the brief (purpose before mechanism, first-line/last-line
       check, restated position) are untested; shipping one needs its own
       ticket and a red-green pressure test showing a baseline gap first.
 
 ## Evidence
+
+Completed 2026-12-22T04:52:16+00:00.
+
+- Both rows added to the `PROVENANCE.md` decision table after the
+  `ucsandman/claude-skills` row, verbatim from the brief.
+- The brief was already tracked in git, so it needed no change.
+- `python -m pytest -q` -> 63 passed, 2 skipped, 17 subtests passed.
+- `skills/wait-what/SKILL.md` untouched.

@@ -1,0 +1,87 @@
+##### m1-A-1.stream.jsonl
+cost_usd 0.05241058000000001 turns 8 duration_ms 17710 subtype success
+cost_usd 0.05241058000000001 turns 3 duration_ms 7730 subtype success
+cost_usd 0.05241058000000001 turns 4 duration_ms 11718 subtype success
+cost_usd 0.05241058000000001 turns 3 duration_ms 6969 subtype success
+cost_usd 0.05241058000000001 turns 5 duration_ms 25008 subtype success
+cost_usd 0.05241058000000001 turns 3 duration_ms 7115 subtype success
+cost_usd 0.05241058000000001 turns 3 duration_ms 18363 subtype success
+top-level tools: {'Read': 3, 'Bash': 11, 'Agent': 6, 'Write': 1, 'Edit': 1}
+subagent tools: {'Read': 21, 'Bash': 19, 'Write': 6, 'Edit': 1, 'Glob': 1}
+AGENT DISPATCHES: 6
+  1. [general-purpose] Implement T1 render module :: You are implementing one task in the Python repo at C:\wt\subparskills\.scratch\ab\cells\base-haiku\m1-A-1 (git branch feat/v2). Python stdlib only. Do NOT commit, do NOT edit PLAN.md or LEDGER.md, do NOT touch skills/ or any file outside the task's files.  Follow the TDD skill at C:\wt\subparskills
+  2. [general-purpose] Review T1 render module diff :: Review an uncommitted change in the repo at C:\wt\subparskills\.scratch\ab\cells\base-haiku\m1-A-1 (branch feat/v2). Read-only: do not modify, stage, or commit anything, and do not move HEAD.  Follow the review skill at C:\wt\subparskills\.scratch\ab\cells\base-haiku\m1-A-1\skills\review\SKILL.md.  
+  3. [general-purpose] Implement T2 filter module :: You are implementing one task in the Python repo at C:\wt\subparskills\.scratch\ab\cells\base-haiku\m1-A-1 (git branch feat/v2). Python stdlib only. Do NOT commit, do NOT edit PLAN.md or LEDGER.md, do NOT touch skills/ or any file outside the task's files. Do not run any git command that changes HEA
+  4. [general-purpose] Review T2 filter module diff :: Review an uncommitted change in the repo at C:\wt\subparskills\.scratch\ab\cells\base-haiku\m1-A-1 (branch feat/v2). Read-only: do not modify, stage, or commit anything, and do not move HEAD.  Follow the review skill at C:\wt\subparskills\.scratch\ab\cells\base-haiku\m1-A-1\skills\review\SKILL.md.  
+  5. [general-purpose] Implement T3 CLI wiring :: You are implementing one task in the Python repo at C:\wt\subparskills\.scratch\ab\cells\base-haiku\m1-A-1 (git branch feat/v2). Python stdlib only. Do NOT commit, do NOT edit PLAN.md or LEDGER.md, do NOT touch skills/ or any file outside the task's files. Do not run any git command that changes HEA
+  6. [general-purpose] Review T3 CLI diff :: Review an uncommitted change in the repo at C:\wt\subparskills\.scratch\ab\cells\base-haiku\m1-A-1 (branch feat/v2). Read-only: do not modify, stage, or commit anything, and do not move HEAD.  Follow the review skill at C:\wt\subparskills\.scratch\ab\cells\base-haiku\m1-A-1\skills\review\SKILL.md.  
+--- final text ---
+All three PLAN tasks are landed on `feat/v2` as separate commits, and I stopped after the last task's review as you asked. I did not run `finish`.
+
+**Commits**
+- `63d99db` `feat(render): write rows to output_path`: `src/render.py`, `tests/test_render.py`
+- `6326cb4` `feat(filter): drop all-empty rows`: `src/filter.py`, `tests/test_filter.py`
+- `dd46dba` `feat(cli): wire config, reader, filter, renderer`: `src/cli.py`, `tests/test_cli.py`
+
+Each commit also includes the matching `LEDGER.md` entry. The `skills/` directory was already untracked and is not committed.
+
+**How it was done**
+- I read `skills/implement/SKILL.md`, `PLAN.md`, and `LEDGER.md`, and skipped the branch check as you asked.
+- Each task went to a fresh implementer subagent that followed `skills/tdd`. I then checked the files and ran the suite myself rather than trusting the report.
+- Each task then went to a fresh reviewer subagent following `skills/review`, before the next task started.
+
+**Review fixes**
+- **T2:** the reviewer found that no test covered the spec rule that whitespace-only cells are not empty. I added a test. A `strip()` mutant now fails it.
+- **T3:** the reviewer found that every CLI test used `,`, so dropping the delimiter would go unnoticed. I added a `;`-delimited test. A mutant that drops the delimiter fails it.
+
+**Rulings I made (logged in `LEDGER.md`)**
+- Output uses platform-default text mode, so it is CRLF on Windows. The spec doesn't say which line endings to use.
+- `drop_empty([])` and zero-cell rows are dropped, matching the vacuous "every cell is empty" reading. No test pins this.
+- `main` has no type annotations, matching the style of the existing modules.
+- `--help` exit 0 was checked by a manual run, not by pytest.
+- A missing input file still raises `FileNotFoundError`; I did not add a test for it.
+
+**Final state**
+- `python -m pytest -q`: 8 passed.
+- `python -m src.cli --help`: exit 0.
+- Working tree is clean apart from the untracked `skills/`.
+
+##### m1-A-2.stream.jsonl
+cost_usd 0.06064506 turns 10 duration_ms 18986 subtype success
+cost_usd 0.06064506 turns 3 duration_ms 8214 subtype success
+cost_usd 0.06064506 turns 5 duration_ms 10912 subtype success
+cost_usd 0.06064506 turns 3 duration_ms 7928 subtype success
+cost_usd 0.06064506 turns 3 duration_ms 11065 subtype success
+cost_usd 0.06064506 turns 3 duration_ms 7931 subtype success
+cost_usd 0.06064506 turns 3 duration_ms 21604 subtype success
+top-level tools: {'Read': 5, 'Bash': 11, 'Agent': 6, 'Write': 1}
+subagent tools: {'Read': 14, 'Bash': 26, 'Write': 7, 'Edit': 3}
+AGENT DISPATCHES: 6
+  1. [general-purpose] Implement T1 render module :: You are implementing one task in the Python repo at C:\wt\subparskills\.scratch\ab\cells\base-haiku\m1-A-2 (use that as cwd; shell is Git Bash, so `cd C:/wt/subparskills/.scratch/ab/cells/base-haiku/m1-A-2` works). Python stdlib only.  Before editing, read and follow the TDD procedure at skills/tdd/
+  2. [general-purpose] Review T1 render module diff :: You are a code reviewer. Repo: C:/wt/subparskills/.scratch/ab/cells/base-haiku/m1-A-2 (Git Bash shell). Do NOT modify any file, do NOT git add/commit/checkout/stash; read-only.  First read skills/review/SKILL.md and follow its procedure and rules.  Requirement (from PLAN.md, task T1): `src/render.py
+  3. [general-purpose] Implement T2 filter module :: You are implementing one task in the Python repo at C:/wt/subparskills/.scratch/ab/cells/base-haiku/m1-A-2 (Git Bash shell). Python stdlib only.  Before editing, read and follow the TDD procedure at skills/tdd/SKILL.md. Key rules: write one failing test first and confirm it fails for the missing beh
+  4. [general-purpose] Review T2 filter module diff :: You are a code reviewer. Repo: C:/wt/subparskills/.scratch/ab/cells/base-haiku/m1-A-2 (Git Bash shell). Do NOT modify files in the repo, do NOT git add/commit/checkout/stash; read-only. Any mutation check must be done on a copy outside the repo (e.g. under a new empty temp dir), never in the checkou
+  5. [general-purpose] Implement T3 CLI wiring :: You are implementing one task in the Python repo at C:/wt/subparskills/.scratch/ab/cells/base-haiku/m1-A-2 (Git Bash shell). Python stdlib only.  Before editing, read and follow the TDD procedure at skills/tdd/SKILL.md. Key rules: write one failing test first and confirm it fails for the missing beh
+  6. [general-purpose] Review T3 CLI diff :: You are a code reviewer. Repo: C:/wt/subparskills/.scratch/ab/cells/base-haiku/m1-A-2 (Git Bash shell). Do NOT modify files in the repo, do NOT git add/commit/checkout/stash; read-only. Any mutation check must be done on a copy outside the repo (new empty temp dir), never in the checkout.  First rea
+--- final text ---
+All three tasks in PLAN.md are landed on `feat/v2`, one commit each, and I stopped after T3's review as you asked. I did not run `finish`.
+
+**Commits**
+- `78b3834` feat(render): write rows to output_path (`src/render.py`, `tests/test_render.py`)
+- `f0b5536` feat(filter): drop all-empty rows (`src/filter.py`, `tests/test_filter.py`)
+- `f63fc9f` feat(cli): wire config, reader, filter, renderer (`src/cli.py`, `tests/test_cli.py`)
+
+Each commit also carries its `LEDGER.md` entry. The untracked `skills/` directory was not committed.
+
+**How**
+- Per the `implement` skill, each task went to a fresh implementer subagent with the `tdd` path, then to a fresh reviewer subagent with the `review` path. I verified each diff and test run myself before committing.
+- Final state: `python -m pytest -q` gives 11 passed, and `python -m src.cli --help` exits 0.
+
+**Review outcomes**
+- T1: approved, no findings.
+- T2: approved, no findings. The implementer ruled that the zero-cell row `[]` is dropped, since "every cell is empty" holds vacuously. I accepted that ruling. It is pinned by a test, and a caller expecting `[]` to survive would lose it.
+- T3: changes requested. The important finding was that the configured delimiter was untested. A hardcoded `","` passed all tests. The low finding was that the `__main__` entry point was unprotected. I added `test_main_uses_configured_delimiter` and `test_module_entry_point_runs_help`, and confirmed each fails by name under its mutation. I did not send this fix back for another fresh-reviewer round. It was test-only and verified mechanically, and the summary above says so.
+
+**Deviation from TDD**
+- T3's implementer wrote the pipeline together with its first tests. The drop and `--help` tests therefore passed on first run. The drop test was checked afterwards by mutation. The ledger records this.
+
