@@ -1,6 +1,6 @@
 # 004: Port the `report` intake skill into the tracker pack
 
-Status: claimed
+Status: done
 Claimed by: claude-opus-5-6
 Claimed at: 2026-12-24T02:32:02Z
 Blocked by: None
@@ -53,7 +53,7 @@ Queued: 2026-09-08T14:12:00+00:00.
   `implement-dispatch-ab-2026-09-08/harness/` runner is reusable.
 - [x] No org-specific default, account, repo path, or audience rule in the
   catalog body. PROVENANCE row added for the source with what was excluded.
-- [ ] On landing, the operator's private copy is retired the way `diagnose`
+- [x] On landing, the operator's private copy is retired the way `diagnose`
   and `grill` were on 2026-09-01 (parked, manifest and setup script
   migration entry), and the excluded parts land in the work layer the same
   batch so nothing is lost between the two. This half is out of the
@@ -61,8 +61,9 @@ Queued: 2026-09-08T14:12:00+00:00.
 
 ## Evidence
 
-Catalog half recorded 2026-12-24T02:32:02Z. The ticket stays claimed: the last criterion
-(retiring the private copy, moving the excluded parts) is not done.
+Catalog half recorded 2026-12-24T02:32:02Z. The private copy was retired the same day: parked,
+manifest and setup migration entries updated, the excluded rules moved to a private
+guideline, and the catalog copy installed and compared byte for byte.
 
 - Write-up `docs/migration/report-intake-ab-2026-12-24.md`; criteria, prompts,
   runner, stub `gh`, transcripts and per-turn tracker state beside it.
