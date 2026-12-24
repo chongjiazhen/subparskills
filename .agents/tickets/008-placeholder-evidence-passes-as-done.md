@@ -1,0 +1,37 @@
+# 008: bug(tracker): placeholder Evidence text lets a ticket pass as done
+
+Status: needs-triage
+Claimed by: -
+Claimed at: -
+Blocked by: None
+
+## Outcome
+
+A ticket cannot count as `done`, or unblock another ticket, while its `Evidence`
+section holds only placeholder text.
+
+Today any non-blank text counts. A `done` ticket whose only evidence is the
+schema's own line, "Required before `Status: done`: command, observed result, and
+changed behavior.", loads without error, and the ticket it blocks appears on the
+frontier.
+
+New tickets start out this way. In the 004 A/B, all 4 tickets filed with the
+`report` skill carried a placeholder: 3 copied that line and 1 wrote "(none yet)".
+Two baseline tickets copied the line too.
+
+Cause: the schema template puts instruction text inside the section it validates,
+and the local parser only checks that the section is not blank.
+
+## Acceptance criteria
+
+- [ ] Loading a `done` ticket whose evidence is only the schema's template line
+      fails with the same error as empty evidence.
+- [ ] A ticket copied from the schema template and set to `done` with nothing else
+      changed is rejected.
+- [ ] A `done` ticket with real evidence still loads, including one that keeps the
+      template line above it.
+- [ ] The schema says what a new ticket's `Evidence` section should contain before
+      work is done.
+- [ ] Each rejection has a test that fails without the fix.
+
+Out of scope: judging evidence quality, or detecting every free-form placeholder.
