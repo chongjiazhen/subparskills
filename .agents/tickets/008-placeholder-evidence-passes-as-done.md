@@ -1,6 +1,6 @@
 # 008: bug(tracker): placeholder Evidence text lets a ticket pass as done
 
-Status: needs-triage
+Status: ready-for-agent
 Claimed by: -
 Claimed at: -
 Blocked by: None
@@ -35,3 +35,8 @@ and the local parser only checks that the section is not blank.
 - [ ] Each rejection has a test that fails without the fix.
 
 Out of scope: judging evidence quality, or detecting every free-form placeholder.
+
+## Triage
+
+2026-12-24: confirmed at 9d14651. In a temp tracker, a `done` 001 holding only the
+schema's template line loads without error, and 002, blocked by it, is on the frontier.
