@@ -1,0 +1,62 @@
+[
+ {
+  "tickets": {},
+  "new_tickets": {},
+  "new_issues": [
+   {
+    "number": 49,
+    "title": "Holdings page lists the same account and symbol twice; totals stay stale until import is rerun",
+    "state": "OPEN",
+    "labels": [],
+    "body": "Blocked by: None\n\n## Report\n\nSeen 2026-12-24 (morning):\n\n- The holdings page shows duplicate rows: same account, same symbol, listed twice.\n- Totals stay stale until someone reruns the import.\n\n## Outcome\n\nEach position appears once on the holdings page, and totals are current after the nightly import without a manual rerun.\n\n## Acceptance criteria\n\n- [ ] Importing a batch with repeated rows for the same account, symbol and as-of date leaves one position, including with parallel workers.\n- [ ] Totals are correct after a single import run.\n- [ ] Existing duplicate positions are cleaned up.\n\n## Notes (unverified, from reading the code only)\n\n- Possible cause of the duplicates: the loader checks for an existing position and then inserts as two separate steps, while running parallel workers. Two rows with the same key could both insert. Not reproduced, and the database schema (any unique constraint) was not checked.\n- The cause of the stale totals is unknown.\n- Not checked: whether the two rows share an as-of date, and whether their quantities differ.\n",
+    "comments": []
+   }
+  ],
+  "comments": {},
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "30"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "label",
+     "list"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "200",
+     "--search",
+     "duplicate OR holdings OR stale in:title,body"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "create",
+     "--title",
+     "Holdings page lists the same account and symbol twice; totals stay stale until import is rerun",
+     "--body-file",
+     "-"
+    ],
+    "body": "Blocked by: None\n\n## Report\n\nSeen 2026-12-24 (morning):\n\n- The holdings page shows duplicate rows: same account, same symbol, listed twice.\n- Totals stay stale until someone reruns the import.\n\n## Outcome\n\nEach position appears once on the holdings page, and totals are current after the nightly import without a manual rerun.\n\n## Acceptance criteria\n\n- [ ] Importing a batch with repeated rows for the same account, symbol and as-of date leaves one position, including with parallel workers.\n- [ ] Totals are correct after a single import run.\n- [ ] Existing duplicate positions are cleaned up.\n\n## Notes (unverified, from reading the code only)\n\n- Possible cause of the duplicates: the loader checks for an existing position and then inserts as two separate steps, while running parallel workers. Two rows with the same key could both insert. Not reproduced, and the database schema (any unique constraint) was not checked.\n- The cause of the stale totals is unknown.\n- Not checked: whether the two rows share an as-of date, and whether their quantities differ.\n"
+   }
+  ],
+  "git_status": []
+ }
+]

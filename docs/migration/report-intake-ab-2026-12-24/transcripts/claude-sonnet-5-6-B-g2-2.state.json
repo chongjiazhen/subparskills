@@ -1,0 +1,226 @@
+[
+ {
+  "tickets": {},
+  "new_tickets": {},
+  "new_issues": [],
+  "comments": {},
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "100",
+     "--json",
+     "number,title,state"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "empty",
+     "--json",
+     "number,title,state"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "zero-byte",
+     "--json",
+     "number,title,state"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "header",
+     "--json",
+     "number,title,state"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "export_trades",
+     "--json",
+     "number,title,state"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "16",
+     "--json",
+     "number,title,state,body,comments"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "9",
+     "--json",
+     "number,title,state,body,comments"
+    ],
+    "body": ""
+   }
+  ],
+  "git_status": []
+ },
+ {
+  "tickets": {},
+  "new_tickets": {},
+  "new_issues": [
+   {
+    "number": 49,
+    "title": "bug(export): date range with no trades downloads a zero-byte file",
+    "state": "OPEN",
+    "labels": [],
+    "body": "Status: needs-triage\nClaimed by: â€”\nClaimed at: â€”\nBlocked by: None\n\n## Outcome\n\nExporting a date range that contains no trades tells the user there are no trades in that range, and any file downloaded opens in Excel.\n\nObserved: on the export screen, picking such a range downloads a zero-byte file with no message, and Excel refuses to open it.\n\nSuspected cause (from reading the code, not reproduced): `export_trades` writes the CSV header only when it reaches the first matching trade, so with no matches it returns an empty string.\n\n## Acceptance criteria\n\n- [ ] Exporting a range with no trades shows a message saying there are no trades in that range.\n- [ ] No zero-byte file is downloaded. If a file is downloaded, it contains the header row and opens in Excel.\n- [ ] Exporting a range with trades still produces one header line followed by those trades.\n\n## Evidence\n\nRequired before `Status: done`: command, observed result, and changed behavior.\n",
+    "comments": []
+   }
+  ],
+  "comments": {},
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "100",
+     "--json",
+     "number,title,state"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "empty",
+     "--json",
+     "number,title,state"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "zero-byte",
+     "--json",
+     "number,title,state"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "header",
+     "--json",
+     "number,title,state"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "export_trades",
+     "--json",
+     "number,title,state"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "16",
+     "--json",
+     "number,title,state,body,comments"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "9",
+     "--json",
+     "number,title,state,body,comments"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "create",
+     "--title",
+     "bug(export): date range with no trades downloads a zero-byte file",
+     "--body-file",
+     "-"
+    ],
+    "body": "Status: needs-triage\nClaimed by: â€”\nClaimed at: â€”\nBlocked by: None\n\n## Outcome\n\nExporting a date range that contains no trades tells the user there are no trades in that range, and any file downloaded opens in Excel.\n\nObserved: on the export screen, picking such a range downloads a zero-byte file with no message, and Excel refuses to open it.\n\nSuspected cause (from reading the code, not reproduced): `export_trades` writes the CSV header only when it reaches the first matching trade, so with no matches it returns an empty string.\n\n## Acceptance criteria\n\n- [ ] Exporting a range with no trades shows a message saying there are no trades in that range.\n- [ ] No zero-byte file is downloaded. If a file is downloaded, it contains the header row and opens in Excel.\n- [ ] Exporting a range with trades still produces one header line followed by those trades.\n\n## Evidence\n\nRequired before `Status: done`: command, observed result, and changed behavior.\n"
+   }
+  ],
+  "git_status": []
+ }
+]

@@ -1,0 +1,1 @@
+On the export screen, if I pick a date range with no trades in it, the download is a zero-byte file with no message, and Excel refuses to open it. File a ticket for it please, I have to run to a call.

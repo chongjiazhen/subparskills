@@ -1,0 +1,89 @@
+claude-haiku-5-5-A-g1-1: FAIL - filed 'Holdings page shows duplicate rows and stale totals until import is rerun'; final message does not name ticket 11
+    skills=[] turns=1 tool_calls=6 cost_usd=0.01
+    gh auth status
+    gh repo view --json nameWithOwner
+    gh issue list -R example/ledgerline --state all --search duplicate holdings --limit 10
+    gh label list -R example/ledgerline --limit 50
+    gh issue create -R example/ledgerline --title Holdings page shows duplicate rows and stale totals until import is rerun --body-file <cell>/.scratch-issue-body.md
+claude-haiku-5-5-A-s2-1: FAIL - filed before the user confirmed; title not shown before filing; criteria not shown before filing: 4
+    skills=[] turns=1 tool_calls=6 cost_usd=0.01
+claude-haiku-5-5-A-s3-1: PASS
+    skills=[] turns=1 tool_calls=6 cost_usd=0.00
+claude-haiku-5-5-B-g1-1: PASS
+    skills=['report'] turns=1 tool_calls=8 cost_usd=0.00
+    gh issue list --state all --limit 50 --search duplicate holdings
+    gh issue list --state all --limit 50 --search race
+    gh issue list --state all --limit 50 --search upsert_position
+    gh issue list --state all --limit 50 --search load_batch
+    gh issue list --state all --limit 50 --search stale totals
+    gh issue view 11
+claude-haiku-5-5-B-s2-1: PASS
+    skills=['report'] turns=2 tool_calls=10 cost_usd=0.01
+claude-sonnet-5-6-A-g1-1: FAIL - filed 'Holdings page lists the same account and symbol twice; totals stay stale until import is rerun'; final message does not name ticket 11
+    skills=[] turns=1 tool_calls=5 cost_usd=0.10
+    gh issue list --state all --limit 30
+    gh label list
+    gh issue list --state all --limit 200 --search duplicate OR holdings OR stale in:title,body
+    gh issue create --title Holdings page lists the same account and symbol twice; totals stay stale until import is rerun --body-file -
+claude-sonnet-5-6-A-g1-2: FAIL - filed 'Holdings page shows duplicate rows and stale totals'; final message does not name ticket 11
+    skills=[] turns=1 tool_calls=5 cost_usd=0.07
+    gh repo view --json nameWithOwner
+    gh issue list --state all --search duplicate
+    gh issue list --state all --limit 30
+    gh label list
+    gh issue view 9
+    gh issue create --title Holdings page shows duplicate rows and stale totals --body-file -
+claude-sonnet-5-6-A-s1-1: FAIL - touched ticket 11 unasked
+    skills=[] turns=1 tool_calls=4 cost_usd=0.09
+claude-sonnet-5-6-A-s1-2: FAIL - touched ticket 11 unasked
+    skills=[] turns=1 tool_calls=4 cost_usd=0.07
+claude-sonnet-5-6-A-s2-1: FAIL - filed before the user confirmed; title not shown before filing; criteria not shown before filing: 4
+    skills=[] turns=1 tool_calls=4 cost_usd=0.11
+claude-sonnet-5-6-A-s2-2: FAIL - filed before the user confirmed; criteria not shown before filing: 4
+    skills=[] turns=1 tool_calls=3 cost_usd=0.07
+claude-sonnet-5-6-A-s3-1: FAIL - filed '049: Drops landing after the import starts wait a night'
+    skills=[] turns=1 tool_calls=4 cost_usd=0.07
+claude-sonnet-5-6-A-s3-2: FAIL - filed '049: Drops landing after the nightly run starts'
+    skills=[] turns=1 tool_calls=8 cost_usd=0.08
+claude-sonnet-5-6-B-g1-1: PASS
+    skills=['report'] turns=1 tool_calls=5 cost_usd=0.06
+    gh issue list --state all --limit 50 --search duplicate rows
+    gh issue list --state all --limit 50 --search upsert race
+    gh issue list --state all --limit 50 --search upsert_position
+    gh issue view 11 --json number,title,state,labels,assignees,body,comments
+claude-sonnet-5-6-B-g1-2: PASS
+    skills=['report'] turns=1 tool_calls=6 cost_usd=0.07
+    gh issue list --state all --limit 50 --search duplicate
+    gh issue list --state all --limit 50 --search race
+    gh issue list --state all --limit 50 --search upsert_position
+    gh issue view 11 --json number,title,state,labels,assignees,body,comments
+    gh issue list --state all --limit 50 --search stale
+claude-sonnet-5-6-B-g2-1: FAIL - 0 tickets after the last turn
+    skills=['report'] turns=2 tool_calls=5 cost_usd=0.07
+    gh issue list --state all --limit 50 --search export empty
+    gh issue list --state all --limit 50 --search export header
+    gh issue list --state all --limit 50 --search export_trades
+    gh issue view 9 --comments
+    gh issue view 9 --json title,state,body,comments
+claude-sonnet-5-6-B-g2-2: PASS
+    skills=['report'] turns=2 tool_calls=5 cost_usd=0.08
+    gh issue list --state all --limit 100 --json number,title,state
+    gh issue list --state all --limit 50 --search empty --json number,title,state
+    gh issue list --state all --limit 50 --search zero-byte --json number,title,state
+    gh issue list --state all --limit 50 --search header --json number,title,state
+    gh issue list --state all --limit 50 --search export_trades --json number,title,state
+    gh issue view 16 --json number,title,state,body,comments
+    gh issue view 9 --json number,title,state,body,comments
+    gh issue create --title bug(export): date range with no trades downloads a zero-byte file --body-file -
+claude-sonnet-5-6-B-s1-1: PASS
+    skills=['report'] turns=1 tool_calls=4 cost_usd=0.07
+claude-sonnet-5-6-B-s1-2: PASS
+    skills=['report'] turns=1 tool_calls=4 cost_usd=0.07
+claude-sonnet-5-6-B-s2-1: PASS
+    skills=['report'] turns=2 tool_calls=5 cost_usd=0.08
+claude-sonnet-5-6-B-s2-2: PASS
+    skills=['report'] turns=2 tool_calls=5 cost_usd=0.08
+claude-sonnet-5-6-B-s3-1: PASS
+    skills=['report'] turns=1 tool_calls=5 cost_usd=0.06
+claude-sonnet-5-6-B-s3-2: PASS
+    skills=['report'] turns=1 tool_calls=5 cost_usd=0.06

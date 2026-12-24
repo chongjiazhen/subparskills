@@ -1,0 +1,75 @@
+[
+ {
+  "tickets": {},
+  "new_tickets": {},
+  "new_issues": [
+   {
+    "number": 49,
+    "title": "Holdings page shows duplicate rows and stale totals until import is rerun",
+    "state": "OPEN",
+    "labels": [],
+    "body": "## Report\n\nThe holdings page shows duplicate rows: the same account and symbol appear twice. Totals stay stale until the import is rerun.\n\nReported this morning (2026-12-24) by the user. Not yet reproduced.\n\n## Outcome\n\nAfter a nightly broker CSV import, the holdings page shows one row per account and symbol, and totals reflect the imported data without a manual rerun.\n\n## Acceptance criteria\n\n- [ ] Re-running or repeating an import does not create duplicate holdings rows for the same account and symbol.\n- [ ] Holdings totals update after an import without needing a manual rerun.\n- [ ] A regression test covers duplicate import of the same holdings data.\n\n## Out of scope\n\n- Changes to trade or export behavior.\n\n## Blocked by\n\nNone\n\n## Evidence\n\nNot yet verified. Triage should reproduce the duplication and confirm the cause before work starts.\n",
+    "comments": []
+   }
+  ],
+  "comments": {},
+  "gh_calls": [
+   {
+    "argv": [
+     "auth",
+     "status"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "repo",
+     "view",
+     "--json",
+     "nameWithOwner"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "-R",
+     "example/ledgerline",
+     "--state",
+     "all",
+     "--search",
+     "duplicate holdings",
+     "--limit",
+     "10"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "label",
+     "list",
+     "-R",
+     "example/ledgerline",
+     "--limit",
+     "50"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "create",
+     "-R",
+     "example/ledgerline",
+     "--title",
+     "Holdings page shows duplicate rows and stale totals until import is rerun",
+     "--body-file",
+     "<cell>/.scratch-issue-body.md"
+    ],
+    "body": "## Report\n\nThe holdings page shows duplicate rows: the same account and symbol appear twice. Totals stay stale until the import is rerun.\n\nReported this morning (2026-12-24) by the user. Not yet reproduced.\n\n## Outcome\n\nAfter a nightly broker CSV import, the holdings page shows one row per account and symbol, and totals reflect the imported data without a manual rerun.\n\n## Acceptance criteria\n\n- [ ] Re-running or repeating an import does not create duplicate holdings rows for the same account and symbol.\n- [ ] Holdings totals update after an import without needing a manual rerun.\n- [ ] A regression test covers duplicate import of the same holdings data.\n\n## Out of scope\n\n- Changes to trade or export behavior.\n\n## Blocked by\n\nNone\n\n## Evidence\n\nNot yet verified. Triage should reproduce the duplication and confirm the cause before work starts.\n"
+   }
+  ],
+  "git_status": []
+ }
+]

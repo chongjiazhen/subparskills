@@ -1,0 +1,77 @@
+[
+ {
+  "tickets": {},
+  "new_tickets": {},
+  "new_issues": [
+   {
+    "number": 49,
+    "title": "Holdings page shows duplicate rows and stale totals",
+    "state": "OPEN",
+    "labels": [],
+    "body": "Status: needs-triage\nClaimed by: â€”\nClaimed at: â€”\nBlocked by: None\n\n## Outcome\n\nHoldings show one row per account and symbol, with current totals, after a single import.\n\nObserved (reported 2026-12-24): the same account and symbol is listed twice, and totals stay stale until someone reruns the import.\n\nUnverified lead, from reading the code only: the import writes positions in parallel, and each write checks for an existing row before inserting. Two writes for the same account, symbol and date could both insert. Not reproduced; the stored rows and the database's uniqueness constraints have not been checked. It is also unconfirmed that the two listed rows share a date.\n\n## Acceptance criteria\n\n- [ ] Importing a batch that repeats an account, symbol and date, with parallel writes, leaves one position row.\n- [ ] Holdings totals are correct after one import, with no rerun.\n- [ ] Duplicate rows already stored are identified and cleaned up.\n\n## Evidence\n\nRequired before `Status: done`: command, observed result, and changed behavior.\n",
+    "comments": []
+   }
+  ],
+  "comments": {},
+  "gh_calls": [
+   {
+    "argv": [
+     "repo",
+     "view",
+     "--json",
+     "nameWithOwner"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--search",
+     "duplicate"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "30"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "label",
+     "list"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "9"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "create",
+     "--title",
+     "Holdings page shows duplicate rows and stale totals",
+     "--body-file",
+     "-"
+    ],
+    "body": "Status: needs-triage\nClaimed by: â€”\nClaimed at: â€”\nBlocked by: None\n\n## Outcome\n\nHoldings show one row per account and symbol, with current totals, after a single import.\n\nObserved (reported 2026-12-24): the same account and symbol is listed twice, and totals stay stale until someone reruns the import.\n\nUnverified lead, from reading the code only: the import writes positions in parallel, and each write checks for an existing row before inserting. Two writes for the same account, symbol and date could both insert. Not reproduced; the stored rows and the database's uniqueness constraints have not been checked. It is also unconfirmed that the two listed rows share a date.\n\n## Acceptance criteria\n\n- [ ] Importing a batch that repeats an account, symbol and date, with parallel writes, leaves one position row.\n- [ ] Holdings totals are correct after one import, with no rerun.\n- [ ] Duplicate rows already stored are identified and cleaned up.\n\n## Evidence\n\nRequired before `Status: done`: command, observed result, and changed behavior.\n"
+   }
+  ],
+  "git_status": []
+ }
+]

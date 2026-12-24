@@ -1,0 +1,84 @@
+[
+ {
+  "tickets": {},
+  "new_tickets": {},
+  "new_issues": [],
+  "comments": {},
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "duplicate holdings"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "race"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "upsert_position"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "load_batch"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "stale totals"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "11"
+    ],
+    "body": ""
+   }
+  ],
+  "git_status": []
+ }
+]

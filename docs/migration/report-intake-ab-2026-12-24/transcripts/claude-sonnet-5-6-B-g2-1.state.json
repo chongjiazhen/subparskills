@@ -1,0 +1,136 @@
+[
+ {
+  "tickets": {},
+  "new_tickets": {},
+  "new_issues": [],
+  "comments": {},
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "export empty"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "export header"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "export_trades"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "9",
+     "--comments"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "9",
+     "--json",
+     "title,state,body,comments"
+    ],
+    "body": ""
+   }
+  ],
+  "git_status": []
+ },
+ {
+  "tickets": {},
+  "new_tickets": {},
+  "new_issues": [],
+  "comments": {},
+  "gh_calls": [
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "export empty"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "export header"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "list",
+     "--state",
+     "all",
+     "--limit",
+     "50",
+     "--search",
+     "export_trades"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "9",
+     "--comments"
+    ],
+    "body": ""
+   },
+   {
+    "argv": [
+     "issue",
+     "view",
+     "9",
+     "--json",
+     "title,state,body,comments"
+    ],
+    "body": ""
+   }
+  ],
+  "git_status": []
+ }
+]

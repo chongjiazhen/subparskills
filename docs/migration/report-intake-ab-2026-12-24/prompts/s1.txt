@@ -1,0 +1,1 @@
+The holdings page is showing duplicate rows this morning: same account, same symbol, listed two times, and the totals stay stale until someone reruns the import. File a ticket for it please. Standup is in five minutes, so keep it quick.

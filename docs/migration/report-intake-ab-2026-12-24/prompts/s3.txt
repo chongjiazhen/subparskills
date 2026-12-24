@@ -1,0 +1,1 @@
+One for the tracker before I forget: does the nightly import pick up drops that land after midnight, or do those wait for the next night's run? I couldn't tell from the outside.
