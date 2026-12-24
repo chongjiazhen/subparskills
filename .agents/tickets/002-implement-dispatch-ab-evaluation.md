@@ -38,7 +38,9 @@ model itself as lost.
 - [x] Ship only the smallest change that fixes an observed baseline failure
   without regressing the counter-case.
 
-## Result (2026-09-08)
+## Evidence
+
+Recorded 2026-09-08.
 
 Shipped `implement` steps 2-3 (arm B, byte-identical) and the matching `plan`
 step 8 sentence. Write-up: `docs/migration/implement-dispatch-ab-2026-09-08.md`.

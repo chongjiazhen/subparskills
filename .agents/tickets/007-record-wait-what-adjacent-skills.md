@@ -2,7 +2,7 @@
 
 Status: done
 Claimed by: claude-opus-5-6
-Claimed at: 2026-12-22T04:52:16+00:00
+Claimed at: 2026-12-22T04:52:16Z
 Blocked by: None
 
 ## Outcome
