@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New `report` skill in the tracker pack (31 skills): turns one observation into one ticket, or into a proposed comment on the ticket that already covers it. It answers questions instead of filing them, searches once each by symptom, mechanism and identifier, and writes nothing until the user has seen the exact text and agreed. Both backend guides gain search and filing notes. Red-green with in-tree evidence (`docs/migration/report-intake-ab-2026-12-24.md`; sonnet and haiku, 23 cells, stub `gh`): the catalog without it failed 10 of 11 cells, with it 11 of 12 passed. The three-axis search is supported on the GitHub backend only; on local tickets the baseline already found the near-match.
+
+- The contract test that keeps GitHub commands out of tracker skills matches `gh` as a word; it used to reject any body containing "through ".
+
 - `writing-for-agents` description names `AGENTS.md` and `CLAUDE.md` and says to load before the first edit, even a one-section change (issue #2). Red-green with in-tree evidence (`docs/migration/writing-for-agents-trigger-2026-12-22.md`): on claude-haiku-5-5 the old description loaded in 0 of 4 instruction-file edits, naming the files alone also 0 of 4, the shipped wording 4 of 4; claude-sonnet-5-6 loaded it under every wording tested, and no arm fired on a README edit.
 
 - `implement` unchanged: the per-task review skip recorded on haiku-4.5 does not reproduce on claude-haiku-5-5 (2 of 2 baseline cells dispatched a separate reviewer per task before recording it done), so the planned deterministic gate was not built (`docs/migration/implement-review-gate-ab-2026-12-22.md`).

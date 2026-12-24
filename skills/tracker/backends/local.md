@@ -22,6 +22,9 @@ Store tickets at `.agents/tickets/NNN-slug.md`, using the schema in
 unique zero-padded numeric prefix and keep its heading number identical to the
 filename number.
 
+To look for an existing ticket, search titles and bodies of every file there,
+`done` and `wontfix` included. A new ticket takes the highest number plus one.
+
 To list the available frontier, select only tickets whose status is
 `ready-for-agent`, whose claim fields are unclaimed, and whose listed blockers
 are all `done` with non-empty evidence. Before editing implementation files,

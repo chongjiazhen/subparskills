@@ -30,6 +30,12 @@ issue with `gh issue view 14`, assign a claim with
 timestamp in the issue body before implementation starts. When closing work,
 include concrete evidence in the body before resolving the issue.
 
+To look for an existing issue, run one `gh issue list --state all --limit 50
+--search "TERMS"` per set of terms. Every word in TERMS must match, and without
+those flags the list stops at the 30 newest open issues. File with
+`gh issue create --title TITLE --body-file ticket-body.md` and add to an issue
+with `gh issue comment 14 --body-file comment.md`.
+
 Where the CLI cannot express a repository capability, call the GitHub REST API
 from this backend only, for example `GET /repos/OWNER/REPO/issues/14`. Do not
 copy this syntax into canonical skill procedures.

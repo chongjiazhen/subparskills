@@ -31,6 +31,8 @@ skills:
     source: ../../skills/parallel-execution/SKILL.md
   - id: plan
     source: ../../skills/plan/SKILL.md
+  - id: report
+    source: ../../skills/report/SKILL.md
   - id: review
     source: ../../skills/review/SKILL.md
   - id: research

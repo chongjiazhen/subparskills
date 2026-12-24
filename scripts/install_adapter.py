@@ -11,7 +11,7 @@ HARNESSES = {"claude-code", "codex", "pi", "opencode", "qwen"}
 PACKS = {"core", "delivery", "architecture", "research", "tracker"}
 COMMAND_PACKS = {
     "delivery": {"finish", "grill", "handoff", "implement", "plan"},
-    "tracker": {"claim-ticket", "to-tickets", "triage", "work-frontier", "wayfinder"},
+    "tracker": {"claim-ticket", "report", "to-tickets", "triage", "work-frontier", "wayfinder"},
 }
 
 

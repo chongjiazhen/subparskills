@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 SKILLS = ROOT / "skills"
 EXPECTED_CORE = {"diagnose", "tdd", "verify", "review", "measurement-standards"}
-EXPECTED_TRACKER = {"to-tickets", "triage", "claim-ticket", "work-frontier", "wayfinder"}
+EXPECTED_TRACKER = {"report", "to-tickets", "triage", "claim-ticket", "work-frontier", "wayfinder"}
 EXPECTED_RESEARCH = {"research"}
 EXPECTED_DELIVERY = {
     "choose-skill",
@@ -198,8 +198,8 @@ class FrameworkContracts(unittest.TestCase):
     def test_tracker_skills_do_not_contain_github_access_instructions(self) -> None:
         for skill_id in EXPECTED_TRACKER:
             body = (SKILLS / skill_id / "SKILL.md").read_text(encoding="utf-8")
-            for prohibited in ("gh ", "api.github.com", "/issues/"):
-                self.assertNotIn(prohibited, body, skill_id)
+            for prohibited in (r"\bgh ", r"api\.github\.com", "/issues/"):
+                self.assertNotRegex(body, prohibited, skill_id)
 
     def test_adapters_are_thin_and_cover_catalog(self) -> None:
         catalog = sorted(path.parent.name for path in SKILLS.glob("*/SKILL.md"))
@@ -285,7 +285,7 @@ class FrameworkContracts(unittest.TestCase):
         )
         self.assertEqual(0, result.returncode, result.stderr + result.stdout)
         plain = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", result.stdout)
-        self.assertIn("Found 30 skills", plain)
+        self.assertIn("Found 31 skills", plain)
 
     def test_pack_install_selects_only_requested_skills(self) -> None:
         with tempfile.TemporaryDirectory(prefix="subparskills-pack-") as temp:

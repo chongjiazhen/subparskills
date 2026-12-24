@@ -1,6 +1,7 @@
 name: tracker
 description: Local tracker workflow, opt-in.
 skills:
+  - report
   - to-tickets
   - triage
   - claim-ticket
