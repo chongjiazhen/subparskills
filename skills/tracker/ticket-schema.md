@@ -20,8 +20,6 @@ End-to-end behavior visible to user or verifier.
 - [ ] Observable criterion
 
 ## Evidence
-
-Required before `Status: done`: command, observed result, and changed behavior.
 ```
 
 `Status` is the current triage or execution state. `Claimed by` and `Claimed
@@ -34,4 +32,6 @@ outcomes and criteria against interfaces and behavior, never file paths or line
 numbers - those go stale before the ticket is claimed. Say what, not how, and
 list what is out of scope when gold-plating is a risk. A ticket
 with `Status: done` is invalid when the `## Evidence` section is absent, empty,
-or contains only whitespace.
+or contains only whitespace. Leave the section empty in a new ticket, with no
+placeholder text. Before `Status: done`, fill it with the command, observed
+result, and changed behavior.

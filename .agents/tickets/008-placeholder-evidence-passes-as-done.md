@@ -1,8 +1,8 @@
 # 008: bug(tracker): placeholder Evidence text lets a ticket pass as done
 
-Status: ready-for-agent
-Claimed by: -
-Claimed at: -
+Status: done
+Claimed by: claude
+Claimed at: 2026-12-24T04:37:03Z
 Blocked by: None
 
 ## Outcome
@@ -24,15 +24,15 @@ and the local parser only checks that the section is not blank.
 
 ## Acceptance criteria
 
-- [ ] Loading a `done` ticket whose evidence is only the schema's template line
+- [x] Loading a `done` ticket whose evidence is only the schema's template line
       fails with the same error as empty evidence.
-- [ ] A ticket copied from the schema template and set to `done` with nothing else
+- [x] A ticket copied from the schema template and set to `done` with nothing else
       changed is rejected.
-- [ ] A `done` ticket with real evidence still loads, including one that keeps the
+- [x] A `done` ticket with real evidence still loads, including one that keeps the
       template line above it.
-- [ ] The schema says what a new ticket's `Evidence` section should contain before
+- [x] The schema says what a new ticket's `Evidence` section should contain before
       work is done.
-- [ ] Each rejection has a test that fails without the fix.
+- [x] Each rejection has a test that fails without the fix.
 
 Out of scope: judging evidence quality, or detecting every free-form placeholder.
 
@@ -40,3 +40,13 @@ Out of scope: judging evidence quality, or detecting every free-form placeholder
 
 2026-12-24: confirmed at 9d14651. In a temp tracker, a `done` 001 holding only the
 schema's template line loads without error, and 002, blocked by it, is on the frontier.
+
+## Evidence
+
+- Changed: the schema template's Evidence section is now empty, with the
+  instruction moved to the prose below it. The local parser drops the old template
+  line, on one line or wrapped, before its blank check.
+- Red first: the unedited template set to `done` loaded without error; so did a
+  `done` ticket holding only the old line.
+- `python -m pytest -q`: 66 passed, 2 skipped. With the parser change removed, the
+  placeholder and kept-real-evidence tests fail.

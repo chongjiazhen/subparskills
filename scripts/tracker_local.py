@@ -25,6 +25,12 @@ METADATA = re.compile(r"^(Status|Claimed by|Claimed at|Blocked by):\s*(.*?)\s*$"
 REQUIRED_METADATA = ("Status", "Claimed by", "Claimed at", "Blocked by")
 UNCLAIMED = {"", "—", "-"}
 FENCE_OPEN = re.compile(r"^\s{0,3}(?P<marker>`{3,}|~{3,})")
+# Older copies of the schema template shipped this instruction inside Evidence.
+EVIDENCE_PLACEHOLDER = re.compile(
+    r"^\s*Required\s+before\s+`Status:\s+done`:\s+command,\s+observed\s+result,"
+    r"\s+and\s+changed\s+behavior\.[ \t]*$",
+    re.MULTILINE,
+)
 
 
 @dataclass(frozen=True)
@@ -193,5 +199,5 @@ def _parse_evidence(lines: list[str]) -> str:
                 break
             evidence.append(line)
     if evidence is not None:
-        return "\n".join(evidence).strip()
+        return EVIDENCE_PLACEHOLDER.sub("", "\n".join(evidence)).strip()
     return ""

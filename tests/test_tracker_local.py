@@ -108,6 +108,60 @@ class TrackerLocalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "done status requires evidence"):
                 load_tickets(directory)
 
+    def test_parse_ticket_rejects_unedited_schema_template_marked_done(self) -> None:
+        from tempfile import TemporaryDirectory
+
+        schema = Path(__file__).parents[1] / "skills" / "tracker" / "ticket-schema.md"
+        template = schema.read_text(encoding="utf-8").split("```markdown\n")[1]
+        template = template.split("```")[0]
+        self.assertIn("Status: ready-for-agent\n", template)
+        self.assertIn("## Evidence\n", template)
+
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "014-ticket.md"
+            path.write_text(
+                template.replace("Status: ready-for-agent", "Status: done"),
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(ValueError, "done status requires evidence"):
+                parse_ticket(path)
+
+    def test_load_tickets_rejects_done_blocker_with_placeholder_evidence(self) -> None:
+        from tempfile import TemporaryDirectory
+
+        placeholders = {
+            "one line": "Required before `Status: done`: command, observed result, "
+            "and changed behavior.",
+            "wrapped": "Required before `Status: done`: command, observed result, and\n"
+            "changed behavior.",
+        }
+        for name, placeholder in placeholders.items():
+            with self.subTest(name), TemporaryDirectory() as temp:
+                directory = Path(temp)
+                self.write_ticket(directory, 1, status="done", evidence=placeholder)
+                self.write_ticket(directory, 2, blocked_by="001")
+
+                with self.assertRaisesRegex(
+                    ValueError, "done status requires evidence"
+                ):
+                    load_tickets(directory)
+
+    def test_parse_ticket_keeps_real_evidence_below_placeholder(self) -> None:
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as temp:
+            path = self.write_ticket(
+                Path(temp),
+                1,
+                status="done",
+                evidence="Required before `Status: done`: command, observed result, "
+                "and changed behavior.\n\npytest -q: 24 passed",
+            )
+            ticket = parse_ticket(path)
+
+        self.assertEqual("pytest -q: 24 passed", ticket.evidence)
+
     def test_parse_ticket_rejects_fenced_evidence_heading(self) -> None:
         from tempfile import TemporaryDirectory
 
