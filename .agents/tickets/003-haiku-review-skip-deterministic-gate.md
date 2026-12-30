@@ -1,9 +1,9 @@
 # 003: A weaker model cannot skip `implement`'s per-task review
 
-Status: ready-for-human
+Status: ready-for-agent
 Claimed by: -
 Claimed at: -
-Blocked by: None
+Blocked by: 005
 
 ## Outcome
 
@@ -25,17 +25,25 @@ haiku.
 
 Queued: 2026-09-08T13:59:32+00:00.
 
+## Decisions
+
+Operator, 2026-12-30: the weak-tier models are the ticket 005 roster,
+`gpt-oss-120b` (freellmapi clean tier, opencode) and `basalt-qwen4-12g` (qwen
+adapter). Blocked by 005: its dispatch scenario (m1) is the reproduction
+attempt, and its runners are reused here. If neither model skips the review,
+stop and re-triage; write no candidate.
+
 ## Acceptance criteria
 
 - [ ] Freeze the current `implement` body as baseline. Reproduce the skip on
-  haiku-4.5 in an isolated fresh session on the existing three-task fixture
-  before any candidate is written; record the baseline transcript.
+  a decided weak-tier model (see Decisions) in an isolated fresh session on
+  the existing three-task fixture before any candidate is written; record the baseline transcript.
 - [ ] The candidate is a deterministic layer, not more prose: a ledger-write
   or done-marking step that refuses when no review record for the task
   exists, a bundled check the body runs, or an equivalent the harness
   executes. Prose-only candidates (rationalization tables, STOP lists) may be
   tested as a comparison arm but do not satisfy this criterion on their own.
-- [ ] On haiku-4.5 under the candidate, every task in the three-task plan
+- [ ] On the model that reproduced the skip, under the candidate, every task in the three-task plan
   has a review that ran in a separate context before the task is recorded
   done, or the run stops and says so. N=2 per differentiating cell.
 - [ ] Sonnet under the candidate is unchanged in shape: still one implementer
@@ -62,5 +70,5 @@ Recorded 2026-12-22T04:52:16+00:00. Stopped at the first criterion; no candidate
 - Operator decision 2026-12-22: keep open. The target is the weak-model tier,
   not one haiku version: haiku-4.5 and the haiku-class models served through
   freellmapi. claude-haiku-5-5 passing does not close it.
-- Next: name the freellmapi models to test (the roster decision in ticket 005),
-  then reproduce the skip on one of them before writing a candidate.
+- Next: roster decided 2026-12-30 (see Decisions). Reproduce the skip on one of
+  those models before writing a candidate.

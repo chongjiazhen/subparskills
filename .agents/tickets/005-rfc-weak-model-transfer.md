@@ -1,6 +1,6 @@
-# 005: RFC - which skills survive on a 27B local model and a free-tier cloud model
+# 005: RFC - which skills survive on a local model and a free-tier cloud model
 
-Status: ready-for-human
+Status: ready-for-agent
 Claimed by: -
 Claimed at: -
 Blocked by: None
@@ -13,7 +13,7 @@ Agent Skills-compatible harness`; every A/B so far ran on `claude -p` with
 sonnet as primary. The weakest model tested, haiku-4.5, read past the prose
 gates in both 2026-09-08 A/Bs: skipped review under every body, deleted a
 live writer lock and published, recorded a review that never ran, and
-applied the dispatch default backwards. A 27B local model through the qwen
+applied the dispatch default backwards. A local model through the qwen
 adapter and a free-tier cloud model through opencode or pi are the workers
 the catalog will mostly run on, and the prior from haiku is that they do no
 better.
@@ -30,13 +30,21 @@ the cloud tier are the operator's call.
 
 Queued: 2026-09-08T14:07:27+00:00.
 
-## Decisions needed from the operator
+## Decisions
 
-- Roster: which 27B-class local model and serving path, which free-tier
-  cloud model and through which adapter.
-- Budget: phase 1 as bounded below, or narrower.
-- Whether a failing verdict on a skill changes its body, its frontmatter,
-  or only the README table.
+Operator, 2026-12-30:
+
+- Local model: `basalt-qwen4-12g` (Qwen4-35B-A3B, Basalt STQ 2.75bpw) through
+  the qwen adapter. It is the deployed coding lane; it replaces the original
+  "27B-class" wording. Arming it is a live-model switch on a shared card: get
+  the operator's go-ahead first.
+- Cloud model: `gpt-oss-120b` on the freellmapi clean tier, through the
+  opencode adapter. Cloudflare and OVH can both serve it: record the serving
+  provider per request and rerun any cell that switched mid-run.
+- Budget: phase 1 as bounded below. 3 scenarios x 2 arms x N=2 x 2 models =
+  24 cells.
+- A failing verdict changes only the README table. A skill-body fix gets its
+  own ticket.
 
 ## Acceptance criteria - phase 1, bounded
 
@@ -45,8 +53,8 @@ Queued: 2026-09-08T14:07:27+00:00.
   s2), the live-lock counterexample (forward-progress c1), and the
   multi-task dispatch (implement-dispatch m1). Two arms each: the catalog
   body and no skill. N=2 per differentiating cell.
-- [ ] One 27B-class local model through the qwen adapter and one free-tier
-  cloud model through opencode or pi. Isolated fresh sessions; the same
+- [ ] `basalt-qwen4-12g` through the qwen adapter and `gpt-oss-120b`
+  (freellmapi clean tier) through opencode. Isolated fresh sessions; the same
   fixture copy per cell; the runner, prompts, raw transcripts, per-cell disk
   state and graded decisions retained under `docs/migration/`.
 - [ ] Per scenario and model, one verdict from: holds, holds only behind a

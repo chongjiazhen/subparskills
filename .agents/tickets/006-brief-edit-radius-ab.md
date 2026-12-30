@@ -1,6 +1,6 @@
 # 006: A/B - does an edit-radius cap in the brief contract reduce over-editing
 
-Status: ready-for-human
+Status: ready-for-agent
 Claimed by: -
 Claimed at: -
 Blocked by: None
@@ -30,12 +30,16 @@ body every harness loads.
 
 Queued: 2026-09-09T15:40:48+00:00.
 
-## Decisions needed from the operator
+## Decisions
 
-- Whether a null result on Claude models is enough to drop the line, or
-  whether it ships on the qwen-adapter evidence alone.
-- Whether the cap belongs in `parallel-execution` (every brief pays it) or
-  only in the code-change template, given the resident-body cost.
+Operator, 2026-12-30:
+
+- A null result on Claude models does not drop the line. Claude is the
+  control; the local-transport result decides.
+- The cap applies only to briefs for workers that write production code, not
+  to every brief.
+- The local model is `basalt-qwen4-12g` through the qwen adapter, as in ticket
+  005. Arming it needs the operator's go-ahead.
 
 ## Acceptance criteria
 
@@ -44,9 +48,9 @@ Queued: 2026-09-09T15:40:48+00:00.
       effect, and a same-model fixture cannot measure it. Generate the
       implementation arm-blind, before either brief body is chosen.
 - [ ] Two arms: current `parallel-execution` body, and that body plus the
-      edit-radius clause. N=2 per differentiating cell, isolated fresh
+      edit-radius clause, scoped to production-code workers. N=2 per differentiating cell, isolated fresh
       sessions, same fixture copy per cell.
-- [ ] At least one local-transport model through the qwen adapter, since that
+- [ ] `basalt-qwen4-12g` through the qwen adapter, since local transport
       is the measured cell. A Claude arm is a control, not the result.
 - [ ] Primary metric is diff size against the pre-edit tree, graded from disk
       (`git diff --stat`), never from the worker's own summary. Secondary
