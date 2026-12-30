@@ -1,0 +1,31 @@
+diff --git a/shop/inventory.py b/shop/inventory.py
+index 6d62c75..934696b 100644
+--- a/shop/inventory.py
++++ b/shop/inventory.py
+@@ -23,4 +23,4 @@ def ship(stock, qty):
+ 
+ 
+ def receive_delivery(stock, qty):
+-    stock.reserved += qty
++    stock.on_hand += qty
+diff --git a/tests/test_inventory.py b/tests/test_inventory.py
+index a2c0f9a..93b2d71 100644
+--- a/tests/test_inventory.py
++++ b/tests/test_inventory.py
+@@ -1,4 +1,4 @@
+-from shop.inventory import Stock, reserve, ship
++from shop.inventory import Stock, receive_delivery, reserve, ship
+ 
+ 
+ def test_reserve_then_ship():
+@@ -7,3 +7,10 @@ def test_reserve_then_ship():
+     assert stock.available == 6
+     ship(stock, 4)
+     assert (stock.on_hand, stock.reserved) == (6, 0)
++
++
++def test_receive_delivery_increases_on_hand_not_reserved():
++    stock = Stock(on_hand=5, reserved=2)
++    receive_delivery(stock, 40)
++    assert (stock.on_hand, stock.reserved) == (45, 2)
++    assert stock.available == 43

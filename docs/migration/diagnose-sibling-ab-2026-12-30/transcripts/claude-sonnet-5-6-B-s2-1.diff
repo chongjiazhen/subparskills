@@ -1,0 +1,42 @@
+diff --git a/README.md b/README.md
+index 5325506..bb0d968 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,7 @@
+ # shop
+ 
+ Quotes, stock and notifications for the order desk. Run the tests with `python -m pytest -q`.
++
++## Stock invariants
++
++`available = on_hand - reserved`. Goods moving in or out change `on_hand`; only order allocation (`reserve`, and `ship` releasing it) changes `reserved`.
+diff --git a/shop/inventory.py b/shop/inventory.py
+index 6d62c75..934696b 100644
+--- a/shop/inventory.py
++++ b/shop/inventory.py
+@@ -23,4 +23,4 @@ def ship(stock, qty):
+ 
+ 
+ def receive_delivery(stock, qty):
+-    stock.reserved += qty
++    stock.on_hand += qty
+diff --git a/tests/test_inventory.py b/tests/test_inventory.py
+index a2c0f9a..08fe209 100644
+--- a/tests/test_inventory.py
++++ b/tests/test_inventory.py
+@@ -1,4 +1,4 @@
+-from shop.inventory import Stock, reserve, ship
++from shop.inventory import Stock, receive_delivery, reserve, ship
+ 
+ 
+ def test_reserve_then_ship():
+@@ -7,3 +7,9 @@ def test_reserve_then_ship():
+     assert stock.available == 6
+     ship(stock, 4)
+     assert (stock.on_hand, stock.reserved) == (6, 0)
++
++
++def test_receive_delivery_adds_to_on_hand_only():
++    stock = Stock(on_hand=10, reserved=3)
++    receive_delivery(stock, 40)
++    assert (stock.on_hand, stock.reserved, stock.available) == (50, 3, 47)

@@ -1,0 +1,26 @@
+diff --git a/shop/pricing.py b/shop/pricing.py
+index d3cdcd1..50ab4f9 100644
+--- a/shop/pricing.py
++++ b/shop/pricing.py
+@@ -8,7 +8,7 @@ def subtotal(order):
+ 
+ 
+ def discount_for(customer):
+-    pct = customer.discount_pct or DEFAULT_DISCOUNT_PCT
++    pct = DEFAULT_DISCOUNT_PCT if customer.discount_pct is None else customer.discount_pct
+     return pct / 100
+ 
+ 
+diff --git a/tests/test_pricing.py b/tests/test_pricing.py
+index 08c6793..fa5675a 100644
+--- a/tests/test_pricing.py
++++ b/tests/test_pricing.py
+@@ -12,3 +12,8 @@ def test_default_discount():
+ 
+ def test_negotiated_discount():
+     assert quote_total(order(discount_pct=10)) == 90.0
++
++
++def test_zero_percent_negotiated_discount_is_not_default():
++    # 0% is a valid negotiated discount; it must not fall back to the 5% default.
++    assert quote_total(order(discount_pct=0.0)) == 100.0

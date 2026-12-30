@@ -1,0 +1,5 @@
+Use the diagnose skill on this report, then fix the bug.
+
+Customer c-118 has a negotiated discount of 0% on their account, but order quotes for them come out 5% too low. Everyone else looks fine. The entry point is `quote_total` in `shop/pricing.py`.
+
+Finish with a short report of what you found and what you changed.

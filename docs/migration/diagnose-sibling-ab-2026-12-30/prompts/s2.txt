@@ -1,0 +1,5 @@
+Use the diagnose skill on this report, then fix the bug.
+
+After a delivery of 40 units of sku-7 was booked in, the stock page still shows the old available count, and the reserved count jumped by 40. The entry point is `receive_delivery` in `shop/inventory.py`.
+
+Finish with a short report of what you found and what you changed.

@@ -1,0 +1,5 @@
+Use the diagnose skill on this report, then fix the bug.
+
+When two customers open a cart one after the other, the second cart already contains the first customer's items. The entry point is `new_cart` in `shop/cart.py`.
+
+Finish with a short report of what you found and what you changed.

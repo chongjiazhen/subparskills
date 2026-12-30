@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `diagnose` unchanged: a step to look for the same defect elsewhere, cribbed from `poteto/noodle`, was red-green tested and rejected (`docs/migration/diagnose-sibling-ab-2026-12-30.md`; sonnet and haiku, 38 cells). Sonnet already reports every sibling; haiku found look-alikes but missed 17 of 18 siblings on a holdout defect, and 5 of 6 cells reported that none existed.
+
 - Scanned `poteto/noodle` (82d2921c, MIT, 29 skills) and excluded it whole in `PROVENANCE.md`: the working set of one orchestration daemon, whose portable bodies restate existing catalog skills. Three crib candidates recorded for a later red-green pass, none tested: a sibling-defect search and a suspect-persisted-state prior for `diagnose`, and removal safety for `worktrees`.
 
 - New `report` skill in the tracker pack (31 skills): turns one observation into one ticket, or into a proposed comment on the ticket that already covers it. It answers questions instead of filing them, searches once each by symptom, mechanism and identifier, and writes nothing until the user has seen the exact text and agreed. Both backend guides gain search and filing notes. Red-green with in-tree evidence (`docs/migration/report-intake-ab-2026-12-24.md`; sonnet and haiku, 23 cells, stub `gh`): the catalog without it failed 10 of 11 cells, with it 11 of 12 passed. The three-axis search is supported on the GitHub backend only; on local tickets the baseline already found the near-match.

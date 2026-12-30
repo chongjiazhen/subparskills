@@ -1,0 +1,29 @@
+diff --git a/shop/cart.py b/shop/cart.py
+index ec2ed9e..303a16c 100644
+--- a/shop/cart.py
++++ b/shop/cart.py
+@@ -7,5 +7,7 @@ class Cart:
+         self.items.append((sku, qty))
+ 
+ 
+-def new_cart(customer_id, items=[]):
++def new_cart(customer_id, items=None):
++    if items is None:
++        items = []
+     return Cart(customer_id, items)
+diff --git a/tests/test_cart.py b/tests/test_cart.py
+index 0cd8275..4089b6a 100644
+--- a/tests/test_cart.py
++++ b/tests/test_cart.py
+@@ -5,3 +5,11 @@ def test_add():
+     cart = new_cart("c-1")
+     cart.add("sku-1", 2)
+     assert ("sku-1", 2) in cart.items
++
++
++def test_consecutive_carts_do_not_share_items():
++    first = new_cart("alice")
++    first.add("sku-1", 2)
++    second = new_cart("bob")
++    assert second.items == []
++    assert second.items is not first.items
