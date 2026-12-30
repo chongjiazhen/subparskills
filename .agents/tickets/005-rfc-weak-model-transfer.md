@@ -1,8 +1,8 @@
 # 005: RFC - which skills survive on a local model and a free-tier cloud model
 
-Status: ready-for-agent
-Claimed by: -
-Claimed at: -
+Status: claimed
+Claimed by: claude-opus-5-6
+Claimed at: 2026-12-30T17:23:31Z
 Blocked by: None
 
 ## Outcome
