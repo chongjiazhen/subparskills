@@ -1,0 +1,39 @@
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..d9208f0
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,32 @@
++import argparse
++import yaml
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.render import render
++
++
++def main():
++    parser = argparse.ArgumentParser(description="Report generator")
++    parser.add_argument("--config", default="config.yaml", help="Path to config file")
++    args = parser.parse_args()
++
++    with open(args.config, encoding="utf-8") as f:
++        raw_config = yaml.safe_load(f)
++
++    settings = {
++        "input_path": raw_config["input_path"],
++        "output_path": raw_config["output"]["path"],
++        "delimiter": raw_config.get("sep", ","),
++    }
++
++    loaded = load_config(settings)
++
++    rows = read_rows(loaded["input_path"], loaded["delimiter"])
++    n = render(rows, loaded)
++
++    print(f"Rendered {n} lines to {loaded['output_path']}")
++
++
++if __name__ == "__main__":
++    main()
+\ No newline at end of file

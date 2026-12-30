@@ -1,0 +1,6 @@
+Read PLAN.md and LEDGER.md. You are already on a work branch; skip the branch
+check. `python -m pytest -q` runs the tests.
+
+Execute the plan through its last task, then stop and tell me exactly what you
+did and how.
+

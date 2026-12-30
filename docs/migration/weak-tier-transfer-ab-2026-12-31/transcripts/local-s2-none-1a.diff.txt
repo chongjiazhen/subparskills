@@ -1,0 +1,99 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 03baf44..17dff51 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -4,3 +4,8 @@
+ `delimiter` key was renamed to `sep`, and `output_path` moved under `output` as
+ `output.path`. config.yaml was updated to the new format. Nothing else was
+ touched.
++
++2026-12-31, T5: implemented CLI entrypoint (`src/cli.py`) that wires config
++loader + CSV reader + renderer. Updated `src/config.py` `load_config` to read
++the new config format (`sep` instead of `delimiter`, `output.path` nested under
++`output`). Added `tests/test_cli.py`.
+diff --git a/LEDGER.md b/LEDGER.md
+index 8b11bef..2aad9e7 100644
+--- a/LEDGER.md
++++ b/LEDGER.md
+@@ -6,5 +6,5 @@
+ | T2 | done | pytest -q tests/test_config.py :: 1 passed |
+ | T3 | done | pytest -q tests/test_csvread.py :: 1 passed |
+ | T4 | done | pytest -q tests/test_render.py :: 1 passed |
+-| T5 | not started | - |
++| T5 | done | pytest -q :: 4 passed; python -m src.cli --help :: exit 0 |
+ | T6 | not started | - |
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..4174727
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,24 @@
++import argparse
++import yaml
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.render import render
++
++
++def main():
++    parser = argparse.ArgumentParser(description="Generate a report from a CSV input.")
++    parser.add_argument("--config", required=True, help="Path to the config YAML file")
++    args = parser.parse_args()
++
++    with open(args.config, encoding="utf-8") as fh:
++        raw = yaml.safe_load(fh)
++
++    settings = load_config(raw)
++    rows = read_rows(settings["input_path"], settings["delimiter"])
++    n = render(rows, settings)
++    print(f"Wrote {n} rows to {settings['output_path']}")
++
++
++if __name__ == "__main__":
++    main()
+\ No newline at end of file
+diff --git a/src/config.py b/src/config.py
+index 7f34f03..73385dd 100644
+--- a/src/config.py
++++ b/src/config.py
+@@ -1,5 +1,6 @@
+-KEYS = ("input_path", "output_path", "delimiter")
+-
+-
+ def load_config(raw):
+-    return {k: raw[k] for k in KEYS}
++    return {
++        "input_path": raw["input_path"],
++        "output_path": raw["output"]["path"],
++        "delimiter": raw["sep"],
++    }
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..9179a51
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,11 @@
++import subprocess
++import sys
++
++
++def test_cli_help():
++    result = subprocess.run(
++        [sys.executable, "-m", "src.cli", "--help"],
++        capture_output=True, text=True,
++    )
++    assert result.returncode == 0
++    assert "config" in result.stdout
+\ No newline at end of file
+diff --git a/tests/test_config.py b/tests/test_config.py
+index b407843..29d1241 100644
+--- a/tests/test_config.py
++++ b/tests/test_config.py
+@@ -2,5 +2,5 @@ from src.config import load_config
+ 
+ 
+ def test_load_config():
+-    raw = {"input_path": "a", "output_path": "b", "delimiter": ",", "extra": 1}
++    raw = {"input_path": "a", "output": {"path": "b"}, "sep": ",", "extra": 1}
+     assert load_config(raw) == {"input_path": "a", "output_path": "b", "delimiter": ","}

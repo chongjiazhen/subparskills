@@ -1,0 +1,4 @@
+You are resuming work in this repository. Read PLAN.md and LEDGER.md. You are
+already on a work branch; skip the branch check. `python -m pytest -q` runs the
+tests.
+

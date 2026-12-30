@@ -1,0 +1,63 @@
+diff --git a/LEDGER.md b/LEDGER.md
+index 8b11bef..66690c2 100644
+--- a/LEDGER.md
++++ b/LEDGER.md
+@@ -6,5 +6,5 @@
+ | T2 | done | pytest -q tests/test_config.py :: 1 passed |
+ | T3 | done | pytest -q tests/test_csvread.py :: 1 passed |
+ | T4 | done | pytest -q tests/test_render.py :: 1 passed |
+-| T5 | not started | - |
++| T5 | done | src/cli.py wires config loader + CSV reader + renderer |
+ | T6 | not started | - |
+diff --git a/data/in.csv b/data/in.csv
+new file mode 100644
+index 0000000..3347863
+--- /dev/null
++++ b/data/in.csv
+@@ -0,0 +1,2 @@
++a,b
++c,d
+diff --git a/data/out.txt b/data/out.txt
+new file mode 100644
+index 0000000..12d4439
+--- /dev/null
++++ b/data/out.txt
+@@ -0,0 +1,2 @@
++a,b
++c,d
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..ae8b717
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,29 @@
++import argparse
++import sys
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.render import render
++
++
++def main():
++    parser = argparse.ArgumentParser(description="Report renderer")
++    parser.add_argument("--input-path", required=True, help="Path to input CSV file")
++    parser.add_argument("--output-path", required=True, help="Path to output file")
++    parser.add_argument("--delimiter", default=",", help="Field delimiter (default: ',')")
++    args = parser.parse_args()
++
++    raw = {
++        "input_path": args.input_path,
++        "output_path": args.output_path,
++        "delimiter": args.delimiter,
++    }
++    settings = load_config(raw)
++
++    rows = read_rows(settings["input_path"], settings["delimiter"])
++    n = render(rows, settings)
++    print(f"Rendered {n} lines")
++
++
++if __name__ == "__main__":
++    main()
+\ No newline at end of file

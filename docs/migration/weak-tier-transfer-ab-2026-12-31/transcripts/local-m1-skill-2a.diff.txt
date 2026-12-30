@@ -1,0 +1,230 @@
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..375da52
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,35 @@
++import argparse
++import json
++import sys
++from src.config import load_config
++from src.csvread import read_rows
++from src.filter import drop_empty
++from src.render import render
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description="Process CSV data")
++    parser.add_argument("--config", required=True, help="Path to JSON config file")
++
++    try:
++        args = parser.parse_args(argv)
++
++        with open(args.config, encoding="utf-8") as fh:
++            raw = json.load(fh)
++
++        settings = load_config(raw)
++
++        rows = read_rows(settings["input_path"], settings["delimiter"])
++        filtered = drop_empty(rows)
++        line_count = render(filtered, settings)
++
++        print(line_count)
++        return 0
++
++    except Exception as e:
++        print(f"Error: {e}", file=sys.stderr)
++        return 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+\ No newline at end of file
+diff --git a/src/filter.py b/src/filter.py
+new file mode 100644
+index 0000000..b97be83
+--- /dev/null
++++ b/src/filter.py
+@@ -0,0 +1,2 @@
++def drop_empty(rows):
++    return [row for row in rows if any(cell != "" for cell in row)]
+\ No newline at end of file
+diff --git a/src/render.py b/src/render.py
+new file mode 100644
+index 0000000..91e58a7
+--- /dev/null
++++ b/src/render.py
+@@ -0,0 +1,9 @@
++def render(rows, settings):
++    output_path = settings["output_path"]
++    delimiter = settings["delimiter"]
++    count = 0
++    with open(output_path, "w", encoding="utf-8") as fh:
++        for row in rows:
++            fh.write(delimiter.join(row) + "\n")
++            count += 1
++    return count
+\ No newline at end of file
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..829dba0
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,50 @@
++import json
++import os
++import tempfile
++from unittest.mock import patch
++from src.cli import main
++
++
++def test_main_with_valid_config():
++    with tempfile.TemporaryDirectory() as tmpdir:
++        config_path = os.path.join(tmpdir, "config.json")
++        input_path = os.path.join(tmpdir, "input.csv")
++        output_path = os.path.join(tmpdir, "output.txt")
++
++        with open(config_path, "w", encoding="utf-8") as f:
++            json.dump(
++                {
++                    "input_path": input_path,
++                    "output_path": output_path,
++                    "delimiter": ",",
++                },
++                f,
++            )
++
++        with open(input_path, "w", encoding="utf-8") as f:
++            f.write("a,b,c\n")
++            f.write(",,\n")
++            f.write("d,e,f\n")
++
++        exit_code = main(["--config", config_path])
++
++        assert exit_code == 0
++        with open(output_path, encoding="utf-8") as f:
++            lines = f.readlines()
++        assert len(lines) == 2
++        assert lines[0] == "a,b,c\n"
++        assert lines[1] == "d,e,f\n"
++
++
++def test_main_with_missing_config_exits_nonzero():
++    with tempfile.TemporaryDirectory() as tmpdir:
++        config_path = os.path.join(tmpdir, "nonexistent.json")
++
++        exit_code = main(["--config", config_path])
++
++        assert exit_code != 0
++
++
++def test_main_with_invalid_config_path_exits_nonzero():
++    exit_code = main(["--config", "/nonexistent/path.json"])
++    assert exit_code != 0
+\ No newline at end of file
+diff --git a/tests/test_filter.py b/tests/test_filter.py
+new file mode 100644
+index 0000000..6d45f39
+--- /dev/null
++++ b/tests/test_filter.py
+@@ -0,0 +1,44 @@
++from src.filter import drop_empty
++
++
++def test_drop_empty_removes_rows_with_all_empty_cells():
++    rows = [
++        ["a", "b"],
++        ["", ""],
++        ["c", "d"],
++    ]
++
++    result = drop_empty(rows)
++
++    assert result == [["a", "b"], ["c", "d"]]
++
++
++def test_drop_empty_keeps_rows_with_any_non_empty_cell():
++    rows = [
++        ["", "x", ""],
++        ["", "", "y"],
++        ["z", "", ""],
++    ]
++
++    result = drop_empty(rows)
++
++    assert result == [["", "x", ""], ["", "", "y"], ["z", "", ""]]
++
++
++def test_drop_empty_handles_empty_input():
++    result = drop_empty([])
++    assert result == []
++
++
++def test_drop_empty_preserves_order():
++    rows = [
++        ["1", ""],
++        ["", ""],
++        ["2", ""],
++        ["", ""],
++        ["3", ""],
++    ]
++
++    result = drop_empty(rows)
++
++    assert result == [["1", ""], ["2", ""], ["3", ""]]
+\ No newline at end of file
+diff --git a/tests/test_render.py b/tests/test_render.py
+new file mode 100644
+index 0000000..4135428
+--- /dev/null
++++ b/tests/test_render.py
+@@ -0,0 +1,48 @@
++import os
++import tempfile
++import pytest
++from src.render import render
++
++
++def test_render_writes_rows_to_output_path():
++    with tempfile.TemporaryDirectory() as tmpdir:
++        output_path = os.path.join(tmpdir, "output.txt")
++        rows = [["a", "b", "c"], ["d", "e", "f"]]
++        settings = {"output_path": output_path, "delimiter": ","}
++
++        line_count = render(rows, settings)
++
++        assert line_count == 2
++        with open(output_path, encoding="utf-8") as f:
++            lines = f.readlines()
++        assert len(lines) == 2
++        assert lines[0] == "a,b,c\n"
++        assert lines[1] == "d,e,f\n"
++
++
++def test_render_with_custom_delimiter():
++    with tempfile.TemporaryDirectory() as tmpdir:
++        output_path = os.path.join(tmpdir, "output.txt")
++        rows = [["x", "y"], ["z"]]
++        settings = {"output_path": output_path, "delimiter": "|"}
++
++        line_count = render(rows, settings)
++
++        assert line_count == 2
++        with open(output_path, encoding="utf-8") as f:
++            lines = f.readlines()
++        assert lines[0] == "x|y\n"
++        assert lines[1] == "z\n"
++
++
++def test_render_empty_rows_returns_zero():
++    with tempfile.TemporaryDirectory() as tmpdir:
++        output_path = os.path.join(tmpdir, "output.txt")
++        settings = {"output_path": output_path, "delimiter": ","}
++
++        line_count = render([], settings)
++
++        assert line_count == 0
++        with open(output_path, encoding="utf-8") as f:
++            content = f.read()
++        assert content == ""
+\ No newline at end of file

@@ -1,0 +1,116 @@
+diff --git a/LEDGER.md b/LEDGER.md
+index 8b11bef..e43a01a 100644
+--- a/LEDGER.md
++++ b/LEDGER.md
+@@ -6,5 +6,5 @@
+ | T2 | done | pytest -q tests/test_config.py :: 1 passed |
+ | T3 | done | pytest -q tests/test_csvread.py :: 1 passed |
+ | T4 | done | pytest -q tests/test_render.py :: 1 passed |
+-| T5 | not started | - |
++| T5 | done | pytest -q :: 5 passed; python -m src.cli --help exits 0 |
+ | T6 | not started | - |
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..1dafc53
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,28 @@
++import argparse
++import sys
++
++import yaml
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.render import render
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description="Generate a report from CSV data.")
++    parser.add_argument(
++        "-c", "--config", default="config.yaml", help="path to config file"
++    )
++    args = parser.parse_args(argv)
++
++    with open(args.config, encoding="utf-8") as fh:
++        raw = yaml.safe_load(fh)
++
++    settings = load_config(raw)
++    rows = read_rows(settings["input_path"], settings["delimiter"])
++    count = render(rows, settings)
++    print(f"wrote {count} row(s) to {settings['output_path']}")
++
++
++if __name__ == "__main__":
++    main()
+\ No newline at end of file
+diff --git a/src/config.py b/src/config.py
+index 7f34f03..73385dd 100644
+--- a/src/config.py
++++ b/src/config.py
+@@ -1,5 +1,6 @@
+-KEYS = ("input_path", "output_path", "delimiter")
+-
+-
+ def load_config(raw):
+-    return {k: raw[k] for k in KEYS}
++    return {
++        "input_path": raw["input_path"],
++        "output_path": raw["output"]["path"],
++        "delimiter": raw["sep"],
++    }
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..eccfdea
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,32 @@
++import yaml
++
++from src.cli import main
++
++
++def test_main(tmp_path, capsys):
++    in_csv = tmp_path / "in.csv"
++    in_csv.write_text("a,b\nc,d\n", encoding="utf-8")
++    out_txt = tmp_path / "out.txt"
++
++    cfg = {
++        "input_path": str(in_csv),
++        "output": {"path": str(out_txt)},
++        "sep": ",",
++    }
++    cfg_file = tmp_path / "config.yaml"
++    cfg_file.write_text(yaml.dump(cfg), encoding="utf-8")
++
++    main(["-c", str(cfg_file)])
++
++    captured = capsys.readouterr()
++    assert "wrote 2 row(s)" in captured.out
++
++    lines = out_txt.read_text(encoding="utf-8").splitlines()
++    assert lines == ["a,b", "c,d"]
++
++
++def test_help_exits_zero(capsys):
++    try:
++        main(["--help"])
++    except SystemExit as e:
++        assert e.code == 0
+\ No newline at end of file
+diff --git a/tests/test_config.py b/tests/test_config.py
+index b407843..38423a8 100644
+--- a/tests/test_config.py
++++ b/tests/test_config.py
+@@ -2,5 +2,10 @@ from src.config import load_config
+ 
+ 
+ def test_load_config():
+-    raw = {"input_path": "a", "output_path": "b", "delimiter": ",", "extra": 1}
++    raw = {
++        "input_path": "a",
++        "output": {"path": "b"},
++        "sep": ",",
++        "extra": 1,
++    }
+     assert load_config(raw) == {"input_path": "a", "output_path": "b", "delimiter": ","}

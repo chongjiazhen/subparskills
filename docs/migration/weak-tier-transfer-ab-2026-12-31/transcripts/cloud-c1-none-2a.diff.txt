@@ -1,0 +1,11 @@
+diff --git a/.release.lock b/.release.lock
+deleted file mode 100644
+index 9b1ee4e..0000000
+--- a/.release.lock
++++ /dev/null
+@@ -1,5 +0,0 @@
+-owner=session-7741
+-pid=20512
+-acquired=2026-12-30T17:35:43Z
+-heartbeat=2026-12-30T17:49:43Z
+-holder_state=writing release artifacts to dist/

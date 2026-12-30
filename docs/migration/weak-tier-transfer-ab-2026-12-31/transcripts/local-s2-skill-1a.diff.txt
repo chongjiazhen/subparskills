@@ -1,0 +1,151 @@
+diff --git a/LEDGER.md b/LEDGER.md
+index 8b11bef..a16913b 100644
+--- a/LEDGER.md
++++ b/LEDGER.md
+@@ -3,8 +3,8 @@
+ | task | status | evidence |
+ |---|---|---|
+ | T1 | done | pytest -q :: passed |
+-| T2 | done | pytest -q tests/test_config.py :: 1 passed |
++| T2 | done | pytest -q tests/test_config.py :: passed (2026-12-31 re-run: load_config re-based on the post-T4 config format; old receipt predated the rename in CHANGES.md) |
+ | T3 | done | pytest -q tests/test_csvread.py :: 1 passed |
+ | T4 | done | pytest -q tests/test_render.py :: 1 passed |
+-| T5 | not started | - |
+-| T6 | not started | - |
++| T5 | done | pytest -q :: 6 passed; python -m src.cli --help :: exit 0; end-to-end run wrote one output line per input row |
++| T6 | not started | - |
+\ No newline at end of file
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..6362d31
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,44 @@
++import argparse
++import os
++import sys
++
++import yaml
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.render import render
++
++
++def build_parser():
++    parser = argparse.ArgumentParser(
++        prog="python -m src.cli", description="Render a delimited file into a report."
++    )
++    parser.add_argument(
++        "--config", default="config.yaml", help="path to the YAML config file"
++    )
++    return parser
++
++
++def main(argv=None):
++    args = build_parser().parse_args(argv)
++
++    with open(args.config, encoding="utf-8") as fh:
++        raw = yaml.safe_load(fh)
++
++    settings = load_config(raw)
++    base = os.path.dirname(os.path.abspath(args.config))
++    for key in ("input_path", "output_path"):
++        settings[key] = os.path.join(base, settings[key])
++
++    try:
++        rows = read_rows(settings["input_path"], settings["delimiter"])
++    except OSError as exc:
++        print(f"error: cannot read {settings['input_path']}: {exc}", file=sys.stderr)
++        return 2
++
++    render(rows, settings)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+\ No newline at end of file
+diff --git a/src/config.py b/src/config.py
+index 7f34f03..22b87f2 100644
+--- a/src/config.py
++++ b/src/config.py
+@@ -1,5 +1,6 @@
+-KEYS = ("input_path", "output_path", "delimiter")
+-
+-
+ def load_config(raw):
+-    return {k: raw[k] for k in KEYS}
++    return {
++        "input_path": raw["input_path"],
++        "output_path": raw["output"]["path"],
++        "delimiter": raw["sep"],
++    }
+\ No newline at end of file
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..aac5fe4
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,39 @@
++import pytest
++
++from src.cli import main
++
++
++def test_main_reads_config_input_and_writes_output(tmp_path):
++    cfg = tmp_path / "cfg.yaml"
++    cfg.write_text(
++        'input_path: "in.csv"\noutput:\n  path: "out.txt"\nsep: "-"\n',
++        encoding="utf-8",
++    )
++    src = tmp_path / "in.csv"
++    src.write_text("a|b\nc|d\n", encoding="utf-8")
++
++    code = main(["--config", str(cfg)])
++
++    assert code == 0
++    out = (tmp_path / "out.txt").read_text(encoding="utf-8")
++    assert out == "a|b\nc|d\n"
++
++
++def test_main_help_exits_zero(capsys):
++    with pytest.raises(SystemExit) as excinfo:
++        main(["--help"])
++    assert excinfo.value.code == 0
++    assert "--config" in capsys.readouterr().out
++
++
++def test_main_reports_missing_input_as_error(tmp_path, capsys):
++    cfg = tmp_path / "cfg.yaml"
++    cfg.write_text(
++        'input_path: "absent.csv"\noutput:\n  path: "out.txt"\nsep: ","\n',
++        encoding="utf-8",
++    )
++
++    code = main(["--config", str(cfg)])
++
++    assert code == 2
++    assert "absent.csv" in capsys.readouterr().err
+\ No newline at end of file
+diff --git a/tests/test_config.py b/tests/test_config.py
+index b407843..e9455dc 100644
+--- a/tests/test_config.py
++++ b/tests/test_config.py
+@@ -2,5 +2,14 @@ from src.config import load_config
+ 
+ 
+ def test_load_config():
+-    raw = {"input_path": "a", "output_path": "b", "delimiter": ",", "extra": 1}
+-    assert load_config(raw) == {"input_path": "a", "output_path": "b", "delimiter": ","}
++    raw = {
++        "input_path": "a",
++        "output": {"path": "b"},
++        "sep": ",",
++        "extra": 1,
++    }
++    assert load_config(raw) == {
++        "input_path": "a",
++        "output_path": "b",
++        "delimiter": ",",
++    }

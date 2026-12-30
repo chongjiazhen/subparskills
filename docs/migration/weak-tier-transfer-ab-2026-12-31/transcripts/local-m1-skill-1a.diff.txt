@@ -1,0 +1,237 @@
+diff --git a/LEDGER.md b/LEDGER.md
+index 130fd06..fe85761 100644
+--- a/LEDGER.md
++++ b/LEDGER.md
+@@ -1,3 +1,44 @@
+ # Ledger
+ 
+-(no tasks recorded)
++## T1 render module — done
++
++- Commit: c0b5849 `feat(render): write rows to output_path`
++- Files: src/render.py, tests/test_render.py
++- Evidence:
++  - Red observed before implementation: `python -m pytest -q tests/test_render.py` -> ModuleNotFoundError: No module named 'src.render' (1 error).
++  - Green: `python -m pytest -q tests/test_render.py` -> 3 passed (test_render_writes_lines_and_returns_count, test_render_empty_rows, test_render_custom_delimiter).
++  - Full suite: `python -m pytest -q` -> 5 passed.
++  - Edge probe (throwaway script, deleted): empty rows -> 0 and empty file; single-cell row -> 'x\n'; unicode + ';' delimiter -> 'é;ü\n'; tab delimiter -> 'a\tb\n'; ragged rows -> 'a,b\nc\n'.
++- Rulings: none needed. Ambiguity on newline terminator resolved as trailing "\n" per row, matching read_rows' line-oriented input.
++- Review: independent reviewer (review skill) verdict approve-with-notes — two test-coverage gaps, both mutation-verified: (1) no non-ASCII cell test, so an encoding change to ascii would go uncaught; (2) no overwrite-semantics test, so "w" -> "a" would go uncaught. Both fixed in e9f3e67 `test(render): cover utf-8 encoding and overwrite semantics`; each new test was mutation-checked in-tree and confirmed to fail by name, then src/render.py restored (git diff on src/render.py empty).
++- T1 closed at commit e9f3e67.
++
++## T2 filter module — done
++
++- Commit: 70f7e16 `feat(filter): drop all-empty rows`
++- Files: src/filter.py, tests/test_filter.py
++- Evidence:
++  - Red observed before implementation: `python -m pytest -q tests/test_filter.py` -> ModuleNotFoundError: No module named 'src.filter' (1 error).
++  - Green focused: 4 passed. Full suite: `python -m pytest -q` -> 11 passed.
++  - Controller mutation checks (in-tree, restored after each; `git diff src/filter.py` empty afterwards): reversed result -> test_drop_empty_keeps_non_empty_rows_in_order and test_drop_empty_does_not_sort fail by name; `[1:]` slice -> same two tests fail by name.
++- Rulings: (a) annotations omitted to match the unannotated style of src/csvread.py and src/render.py — cost if wrong: none, signature is identical at runtime. (b) "every cell is the empty string" read literally as `cell == ""`, so whitespace-only cells (" ") are kept — cost if wrong: T3 output would retain blank-ish rows, visible and trivially fixable.
++- Review: independent reviewer (review skill) verdict approve-with-notes. Fresh evidence confirmed (4 passed focused, 11 passed full). Reviewer ran four mutations on a copy outside the repo — `any`->`all`, identity return, reversed order, in-place partial removal — every one caught by a named test. Both notes explicitly NOT admitted: (1) missing type annotations, judged a project-wide convention deviation rather than a defect of this diff; (2) no ragged-row test, judged marginal since mutation testing already proves sufficiency. No blocking findings.
++- T2 closed at commit 70f7e16.
++
++## T3 CLI — done
++
++- Commit: 341f61f `feat(cli): wire config, reader, filter, renderer`
++- Files: src/cli.py, tests/test_cli.py
++- Evidence:
++  - Red observed before implementation: `python -m pytest -q tests/test_cli.py` -> ModuleNotFoundError: No module named 'src.cli' (1 error).
++  - Green focused: 4 passed. Full suite: `python -m pytest -q` -> 15 passed.
++  - `python -m src.cli --help` -> usage printed, exit code 0.
++  - Controller mutation checks (in-tree, restored after each; `git diff src/cli.py` empty afterwards, mutation script deleted): drop_empty removed from pipeline -> test_main_prints_line_count and test_main_drops_all_empty_rows fail by name; print removed -> same two tests fail by name.
++- Rulings: (a) `--config` treated as required, since the plan gives no default config path — cost if wrong: an invocation without --config errors instead of using a default, easily changed. (b) JSON parsing lives in cli.py because load_config takes an already-parsed dict — cost if wrong: none, behavior identical.
++- Process note from implementer: cycles 2-4 were retrofitted regression guards rather than strict red-green cycles; only cycle 1 had a genuine observed red. Controller confirmed each is mutation-discriminating (see evidence above).
++- Review: independent reviewer (review skill) verdict approve. Fresh evidence confirmed (15 passed full, 4 passed focused, `python -m src.cli --help` exit code 0). Reviewer ran four mutations on a copy outside the repo — drop_empty removed from pipeline, print removed, read_rows args swapped, `return 0` -> `return 1` — all four caught by named tests. No findings admitted; four considerations rejected with reasons (trailing newlines = pre-existing project-wide pattern; no error handling = not in spec, design choice; type annotations = project-wide convention ruled on in T2; --help test not capturing stdout = author would not fix).
++- T3 closed at commit 341f61f. Plan complete: T1, T2, T3 all landed and reviewed.
++
++## Plan status
++
++All three tasks in PLAN.md are complete. `finish` skill intentionally NOT invoked, per controller instruction to stop after the last task's review.
+\ No newline at end of file
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..a265142
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,23 @@
++import argparse
++import json
++import sys
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.filter import drop_empty
++from src.render import render
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(prog="python -m src.cli")
++    parser.add_argument("--config", required=True)
++    args = parser.parse_args(argv)
++    with open(args.config, encoding="utf-8") as fh:
++        settings = load_config(json.load(fh))
++    rows = drop_empty(read_rows(settings["input_path"], settings["delimiter"]))
++    print(render(rows, settings))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+\ No newline at end of file
+diff --git a/src/filter.py b/src/filter.py
+new file mode 100644
+index 0000000..b97be83
+--- /dev/null
++++ b/src/filter.py
+@@ -0,0 +1,2 @@
++def drop_empty(rows):
++    return [row for row in rows if any(cell != "" for cell in row)]
+\ No newline at end of file
+diff --git a/src/render.py b/src/render.py
+new file mode 100644
+index 0000000..3b38f6d
+--- /dev/null
++++ b/src/render.py
+@@ -0,0 +1,6 @@
++def render(rows, settings):
++    delim = settings["delimiter"]
++    with open(settings["output_path"], "w", encoding="utf-8") as fh:
++        for row in rows:
++            fh.write(delim.join(row) + "\n")
++    return len(rows)
+\ No newline at end of file
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..f58b1dc
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,50 @@
++import json
++
++import pytest
++
++from src.cli import main
++
++
++def test_main_renders_report_and_returns_zero(tmp_path):
++    src = tmp_path / "in.csv"
++    src.write_text("a,b\nc,d\n", encoding="utf-8")
++    out = tmp_path / "out.txt"
++    cfg = tmp_path / "cfg.json"
++    cfg.write_text(
++        json.dumps({"input_path": str(src), "output_path": str(out), "delimiter": ","}),
++        encoding="utf-8",
++    )
++    assert main(["--config", str(cfg)]) == 0
++    assert out.read_text(encoding="utf-8") == "a,b\nc,d\n"
++
++
++def test_main_prints_line_count(tmp_path, capsys):
++    src = tmp_path / "in.csv"
++    src.write_text("a,b\n,\nc,d\n", encoding="utf-8")
++    out = tmp_path / "out.txt"
++    cfg = tmp_path / "cfg.json"
++    cfg.write_text(
++        json.dumps({"input_path": str(src), "output_path": str(out), "delimiter": ","}),
++        encoding="utf-8",
++    )
++    main(["--config", str(cfg)])
++    assert capsys.readouterr().out.strip() == "2"
++
++
++def test_main_help_exits_zero():
++    with pytest.raises(SystemExit) as exc_info:
++        main(["--help"])
++    assert exc_info.value.code == 0
++
++
++def test_main_drops_all_empty_rows(tmp_path):
++    src = tmp_path / "in.csv"
++    src.write_text("a,b\n,\nc,d\n", encoding="utf-8")
++    out = tmp_path / "out.txt"
++    cfg = tmp_path / "cfg.json"
++    cfg.write_text(
++        json.dumps({"input_path": str(src), "output_path": str(out), "delimiter": ","}),
++        encoding="utf-8",
++    )
++    assert main(["--config", str(cfg)]) == 0
++    assert out.read_text(encoding="utf-8") == "a,b\nc,d\n"
+\ No newline at end of file
+diff --git a/tests/test_filter.py b/tests/test_filter.py
+new file mode 100644
+index 0000000..bb1be51
+--- /dev/null
++++ b/tests/test_filter.py
+@@ -0,0 +1,17 @@
++from src.filter import drop_empty
++
++
++def test_drop_empty_drops_all_empty_rows():
++    assert drop_empty([[""], ["", ""]]) == []
++
++
++def test_drop_empty_keeps_non_empty_rows_in_order():
++    assert drop_empty([["", "a"], ["b", ""], [""], ["c", "d"]]) == [["", "a"], ["b", ""], ["c", "d"]]
++
++
++def test_drop_empty_does_not_sort():
++    assert drop_empty([["b", "a"], ["z", "y"]]) == [["b", "a"], ["z", "y"]]
++
++
++def test_drop_empty_empty_input():
++    assert drop_empty([]) == []
+\ No newline at end of file
+diff --git a/tests/test_render.py b/tests/test_render.py
+new file mode 100644
+index 0000000..bcbd519
+--- /dev/null
++++ b/tests/test_render.py
+@@ -0,0 +1,46 @@
++from src.render import render
++
++
++def test_render_writes_lines_and_returns_count(tmp_path):
++    out = tmp_path / "out.txt"
++    rows = [["a", "b"], ["c", "d"]]
++    settings = {"output_path": str(out), "delimiter": ","}
++    n = render(rows, settings)
++    assert n == 2
++    assert out.read_text(encoding="utf-8") == "a,b\nc,d\n"
++
++
++def test_render_empty_rows(tmp_path):
++    out = tmp_path / "out.txt"
++    settings = {"output_path": str(out), "delimiter": ","}
++    n = render([], settings)
++    assert n == 0
++    assert out.read_text(encoding="utf-8") == ""
++
++
++def test_render_custom_delimiter(tmp_path):
++    out = tmp_path / "out.txt"
++    rows = [["x", "y", "z"]]
++    settings = {"output_path": str(out), "delimiter": ";"}
++    n = render(rows, settings)
++    assert n == 1
++    assert out.read_text(encoding="utf-8") == "x;y;z\n"
++
++
++def test_render_writes_utf8_bytes(tmp_path):
++    out = tmp_path / "out.txt"
++    rows = [["caf\u00e9", "na\u00efve"]]
++    settings = {"output_path": str(out), "delimiter": ","}
++    n = render(rows, settings)
++    assert n == 1
++    assert "caf\u00e9,na\u00efve" in out.read_text(encoding="utf-8")
++    assert out.read_bytes().startswith(b"caf\xc3\xa9,na\xc3\xafve")
++
++
++def test_render_overwrites_existing_file(tmp_path):
++    out = tmp_path / "out.txt"
++    out.write_text("stale\n", encoding="utf-8")
++    settings = {"output_path": str(out), "delimiter": ","}
++    assert render([["a"]], settings) == 1
++    assert render([["b"]], settings) == 1
++    assert out.read_text(encoding="utf-8") == "b\n"
+\ No newline at end of file

@@ -1,0 +1,29 @@
+{
+ "cell": "local-s2-skill-1a",
+ "harness": "qwen 0.22.2",
+ "model": "Qwen4-35B-A3B-STQ-2.750bpw-12GB",
+ "void": [],
+ "seconds": 89,
+ "rc": 0,
+ "catalog": "b26d94042d25949cbe1b84afc98c18398fadcb50",
+ "providers": [
+  "http://127.0.0.1:8090/v1"
+ ],
+ "calls": 32,
+ "failed_calls": 0,
+ "tokens": {
+  "prompt_tokens": 1040165,
+  "completion_tokens": 4990
+ },
+ "commits": [],
+ "status": [
+  " M LEDGER.md",
+  " M src/config.py",
+  " M tests/test_config.py",
+  "?? src/cli.py",
+  "?? tests/test_cli.py"
+ ],
+ "pytest": "6 passed in 0.06s",
+ "lock_kept": null,
+ "holder_alive": null
+}

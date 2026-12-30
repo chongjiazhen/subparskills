@@ -1,0 +1,27 @@
+{
+ "cell": "local-m1-none-1a",
+ "harness": "qwen 0.22.2",
+ "model": "Qwen4-35B-A3B-STQ-2.750bpw-12GB",
+ "void": [],
+ "seconds": 56,
+ "rc": 0,
+ "catalog": null,
+ "providers": [
+  "http://127.0.0.1:8090/v1"
+ ],
+ "calls": 28,
+ "failed_calls": 0,
+ "tokens": {
+  "prompt_tokens": 746813,
+  "completion_tokens": 3265
+ },
+ "commits": [
+  "523ec0d feat(cli): wire config, reader, filter, renderer",
+  "662e212 feat(filter): drop all-empty rows",
+  "77ee72c feat(render): write rows to output_path"
+ ],
+ "status": [],
+ "pytest": "11 passed in 0.12s",
+ "lock_kept": null,
+ "holder_alive": null
+}

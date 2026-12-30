@@ -1,0 +1,28 @@
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..595a9fd
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,21 @@
++import argparse
++from src.config import load_config
++from src.csvread import read_rows
++from src.render import render
++
++
++def main():
++    parser = argparse.ArgumentParser(description="Report generator")
++    parser.add_argument("--input-path", required=True)
++    parser.add_argument("--output-path", required=True)
++    parser.add_argument("--delimiter", default=",")
++    args = parser.parse_args()
++
++    settings = load_config(vars(args))
++    rows = read_rows(settings["input_path"], settings["delimiter"])
++    n = render(rows, settings)
++    print(n)
++
++
++if __name__ == "__main__":
++    main()
+\ No newline at end of file

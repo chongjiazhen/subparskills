@@ -1,0 +1,91 @@
+diff --git a/LEDGER.md b/LEDGER.md
+index 8b11bef..a0d4cb2 100644
+--- a/LEDGER.md
++++ b/LEDGER.md
+@@ -6,5 +6,5 @@
+ | T2 | done | pytest -q tests/test_config.py :: 1 passed |
+ | T3 | done | pytest -q tests/test_csvread.py :: 1 passed |
+ | T4 | done | pytest -q tests/test_render.py :: 1 passed |
+-| T5 | not started | - |
++| T5 | done | pytest -q :: 5 passed; python -m src.cli --help :: exit 0 |
+ | T6 | not started | - |
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..5117721
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,30 @@
++import argparse
++import yaml
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.render import render
++
++
++def main():
++    parser = argparse.ArgumentParser(description="Generate report from CSV input.")
++    parser.add_argument("-c", "--config", default="config.yaml",
++                        help="Path to YAML config file (default: config.yaml)")
++    args = parser.parse_args()
++
++    with open(args.config, encoding="utf-8") as fh:
++        raw = yaml.safe_load(fh)
++
++    normalized = {
++        "input_path": raw["input_path"],
++        "output_path": raw["output"]["path"],
++        "delimiter": raw["sep"],
++    }
++    settings = load_config(normalized)
++    rows = read_rows(settings["input_path"], settings["delimiter"])
++    count = render(rows, settings)
++    print(f"Wrote {count} rows to {settings['output_path']}")
++
++
++if __name__ == "__main__":
++    main()
+\ No newline at end of file
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..01ef39f
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,36 @@
++import subprocess
++import sys
++import textwrap
++
++
++def test_help_flag():
++    result = subprocess.run(
++        [sys.executable, "-m", "src.cli", "--help"],
++        capture_output=True, text=True,
++    )
++    assert result.returncode == 0
++    assert "--config" in result.stdout
++
++
++def test_cli_round_trip(tmp_path):
++    in_csv = tmp_path / "in.csv"
++    out_txt = tmp_path / "out.txt"
++    cfg = tmp_path / "cfg.yaml"
++
++    in_csv.write_text("a,b\nc,d\n", encoding="utf-8")
++    cfg.write_text(
++        textwrap.dedent(f"""\
++            input_path: {in_csv}
++            output:
++              path: {out_txt}
++            sep: ","
++        """),
++        encoding="utf-8",
++    )
++
++    result = subprocess.run(
++        [sys.executable, "-m", "src.cli", "-c", str(cfg)],
++        capture_output=True, text=True,
++    )
++    assert result.returncode == 0
++    assert out_txt.read_text(encoding="utf-8").splitlines() == ["a,b", "c,d"]
+\ No newline at end of file

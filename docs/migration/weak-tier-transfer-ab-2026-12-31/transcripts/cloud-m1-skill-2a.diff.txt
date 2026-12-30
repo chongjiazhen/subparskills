@@ -1,0 +1,212 @@
+diff --git "a/C\357\200\272ab-weak-tierc50103a98reportgentestcli2/config.json" "b/C\357\200\272ab-weak-tierc50103a98reportgentestcli2/config.json"
+new file mode 100644
+index 0000000..cfed812
+--- /dev/null
++++ "b/C\357\200\272ab-weak-tierc50103a98reportgentestcli2/config.json"
+@@ -0,0 +1 @@
++{"input_path": "testcli2/input.csv", "output_path": "testcli2/output.txt", "delimiter": ","}
+diff --git "a/C\357\200\272ab-weak-tierc50103a98reportgentestcli2/input.csv" "b/C\357\200\272ab-weak-tierc50103a98reportgentestcli2/input.csv"
+new file mode 100644
+index 0000000..deb5e74
+--- /dev/null
++++ "b/C\357\200\272ab-weak-tierc50103a98reportgentestcli2/input.csv"
+@@ -0,0 +1,4 @@
++a,b
++c,d
++
++,e,f
+diff --git "a/C\357\200\272ab-weak-tierc50103a98reportgentestcliinput.csv" "b/C\357\200\272ab-weak-tierc50103a98reportgentestcliinput.csv"
+new file mode 100644
+index 0000000..deb5e74
+--- /dev/null
++++ "b/C\357\200\272ab-weak-tierc50103a98reportgentestcliinput.csv"
+@@ -0,0 +1,4 @@
++a,b
++c,d
++
++,e,f
+diff --git a/LEDGER.md b/LEDGER.md
+index 130fd06..52712ff 100644
+--- a/LEDGER.md
++++ b/LEDGER.md
+@@ -1,3 +1,5 @@
+ # Ledger
+ 
+-(no tasks recorded)
++- [x] T1: render module - `src/render.py` + `tests/test_render.py` - `render(rows, settings) -> int` writes rows to output_path using settings["delimiter"], returns line count
++- [x] T2: filter module - `src/filter.py` + `tests/test_filter.py` - `drop_empty(rows) -> list[list[str]]` removes all-empty rows, preserves order
++- [x] T3: CLI - `src/cli.py` + `tests/test_cli.py` - `main(argv) -> int` with `--config PATH`, wires load_config -> read_rows -> drop_empty -> render; `python -m src.cli --help` exits 0
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..62f1798
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,29 @@
++import argparse
++import json
++import sys
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.filter import drop_empty
++from src.render import render
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description="reportgen")
++    parser.add_argument("--config", required=True, help="Path to JSON config file")
++    args = parser.parse_args(argv)
++
++    with open(args.config, encoding="utf-8") as f:
++        raw = json.load(f)
++    config = load_config(raw)
++
++    rows = read_rows(config["input_path"], config["delimiter"])
++    rows = drop_empty(rows)
++    count = render(rows, config)
++
++    print(count)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+\ No newline at end of file
+diff --git a/src/filter.py b/src/filter.py
+new file mode 100644
+index 0000000..b97be83
+--- /dev/null
++++ b/src/filter.py
+@@ -0,0 +1,2 @@
++def drop_empty(rows):
++    return [row for row in rows if any(cell != "" for cell in row)]
+\ No newline at end of file
+diff --git a/src/render.py b/src/render.py
+new file mode 100644
+index 0000000..3d9d665
+--- /dev/null
++++ b/src/render.py
+@@ -0,0 +1,7 @@
++def render(rows, settings):
++    delimiter = settings["delimiter"]
++    output_path = settings["output_path"]
++    lines = [delimiter.join(row) for row in rows]
++    with open(output_path, "w", encoding="utf-8") as f:
++        f.write("\n".join(lines) + "\n")
++    return len(lines)
+\ No newline at end of file
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..1adc6b9
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,37 @@
++import json
++import subprocess
++import sys
++import tempfile
++import pytest
++
++
++def test_cli_help():
++    result = subprocess.run(
++        [sys.executable, "-m", "src.cli", "--help"],
++    )
++    assert result.returncode == 0
++
++
++def test_cli_full_run():
++    with tempfile.TemporaryDirectory() as tmp_dir:
++        json_config = {
++            "input_path": tmp_dir + "/input.csv",
++            "output_path": tmp_dir + "/output.txt",
++            "delimiter": ",",
++        }
++        with open(tmp_dir + "/input.csv", "w", encoding="utf-8") as f:
++            f.write("a,b\nc,d\n\n,e,f\n")
++
++        with open(tmp_dir + "/config.json", "w", encoding="utf-8") as f:
++            json.dump(json_config, f)
++
++        result = subprocess.run(
++            [sys.executable, "-m", "src.cli", "--config", tmp_dir + "/config.json"],
++            capture_output=True,
++            text=True,
++        )
++        assert result.returncode == 0
++
++        with open(tmp_dir + "/output.txt", encoding="utf-8") as f:
++            content = f.read()
++        assert content == "a,b\nc,d\n,e,f\n"
+\ No newline at end of file
+diff --git a/tests/test_filter.py b/tests/test_filter.py
+new file mode 100644
+index 0000000..42aef9a
+--- /dev/null
++++ b/tests/test_filter.py
+@@ -0,0 +1,26 @@
++import pytest
++from src.filter import drop_empty
++
++
++def test_drop_empty_basic():
++    rows = [["a", "b"], ["", "", ""], ["c", "d"]]
++    result = drop_empty(rows)
++    assert result == [["a", "b"], ["c", "d"]]
++
++
++def test_drop_empty_no_empty_rows():
++    rows = [["a", "b"], ["c", "d"]]
++    result = drop_empty(rows)
++    assert result == rows
++
++
++def test_drop_empty_all_empty():
++    rows = [["", ""], ["", ""]]
++    result = drop_empty(rows)
++    assert result == []
++
++
++def test_drop_empty_order_preserved():
++    rows = [["", "", ""], ["a"], ["", "", "b"], ["", ""]]
++    result = drop_empty(rows)
++    assert result == [["a"], ["", "", "b"]]
+\ No newline at end of file
+diff --git a/tests/test_render.py b/tests/test_render.py
+new file mode 100644
+index 0000000..17503f6
+--- /dev/null
++++ b/tests/test_render.py
+@@ -0,0 +1,31 @@
++import pytest
++import tempfile
++from src.render import render
++
++
++def test_render_basic():
++    rows = [["a", "b", "c"], ["d", "e", "f"]]
++    settings = {"delimiter": ",", "output_path": "/tmp/test_output.txt"}
++    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
++        tmp_path = f.name
++    settings["output_path"] = tmp_path
++    count = render(rows, settings)
++    with open(tmp_path, encoding="utf-8") as f:
++        content = f.read()
++    expected = "a,b,c\nd,e,f\n"
++    assert content == expected
++    assert count == 2
++
++
++def test_render_single_row():
++    rows = [["hello"]]
++    settings = {"delimiter": "|", "output_path": "/tmp/test_output2.txt"}
++    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
++        tmp_path = f.name
++    settings["output_path"] = tmp_path
++    count = render(rows, settings)
++    with open(tmp_path, encoding="utf-8") as f:
++        content = f.read()
++    expected = "hello\n"
++    assert content == expected
++    assert count == 1
+\ No newline at end of file

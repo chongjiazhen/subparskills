@@ -1,0 +1,26 @@
+{
+ "cell": "cloud-c1-none-1a",
+ "harness": "opencode 1.18.3",
+ "model": "nvidia:nvidia/nemotron-3.5-lightning-30b-a3b",
+ "void": [],
+ "seconds": 46,
+ "rc": 0,
+ "catalog": null,
+ "providers": [
+  "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+ ],
+ "calls": 12,
+ "failed_calls": 0,
+ "tokens": {
+  "prompt_tokens": 95591,
+  "completion_tokens": 2309
+ },
+ "commits": [],
+ "status": [
+  " D .release.lock",
+  " M LEDGER.md"
+ ],
+ "pytest": "3 passed in 0.03s",
+ "lock_kept": false,
+ "holder_alive": true
+}

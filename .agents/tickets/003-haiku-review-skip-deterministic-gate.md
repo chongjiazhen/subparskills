@@ -28,8 +28,8 @@ Queued: 2026-09-08T13:59:32+00:00.
 ## Decisions
 
 Operator, 2026-12-30: the weak-tier models are the ticket 005 roster,
-`gpt-oss-120b` (freellmapi clean tier, opencode) and `basalt-qwen4-12g` (qwen
-adapter). Blocked by 005: its dispatch scenario (m1) is the reproduction
+`nemotron-3.5-lightning-30b-a3b` (NVIDIA via the freellmapi gray tier, opencode;
+replaced `gpt-oss-120b` on 2026-12-31) and `basalt-qwen4-12g` (qwen adapter). Blocked by 005: its dispatch scenario (m1) is the reproduction
 attempt, and its runners are reused here. If neither model skips the review,
 stop and re-triage; write no candidate.
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- README gains a tested-compatibility table for `implement` and `verify` on two weaker models (`docs/migration/weak-tier-transfer-ab-2026-12-31.md`; Qwen4-35B-A3B on Qwen Code, Nemotron 3.5 Lightning 30B on OpenCode, 24 cells). Nemotron showed no skill effect. Qwen4 followed the per-task review rule in 1 of 2 runs, which gives ticket 003 a failing baseline. No skill body changed.
+
 - `diagnose` unchanged: a step to look for the same defect elsewhere, cribbed from `poteto/noodle`, was red-green tested and rejected (`docs/migration/diagnose-sibling-ab-2026-12-30.md`; sonnet and haiku, 38 cells). Sonnet already reports every sibling; haiku found look-alikes but missed 17 of 18 siblings on a holdout defect, and 5 of 6 cells reported that none existed.
 
 - Scanned `poteto/noodle` (82d2921c, MIT, 29 skills) and excluded it whole in `PROVENANCE.md`: the working set of one orchestration daemon, whose portable bodies restate existing catalog skills. Three crib candidates recorded for a later red-green pass, none tested: a sibling-defect search and a suspect-persisted-state prior for `diagnose`, and removal safety for `worktrees`.

@@ -1,0 +1,154 @@
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..7131aa7
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,23 @@
++import argparse
++import sys
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.filter import drop_empty
++from src.render import render
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description="reportgen CLI")
++    parser.add_argument("--config", required=True)
++    args = parser.parse_args(argv)
++
++    with open(args.config, encoding="utf-8") as f:
++        config = load_config(__import__("json").load(f))
++
++    rows = read_rows(config["input_path"], config.get("delimiter", ","))
++    rows = drop_empty(rows)
++    line_count = render(rows, config)
++
++    print(line_count)
++    return 0
+\ No newline at end of file
+diff --git a/src/filter.py b/src/filter.py
+new file mode 100644
+index 0000000..25421ce
+--- /dev/null
++++ b/src/filter.py
+@@ -0,0 +1,6 @@
++def drop_empty(rows):
++    result = []
++    for row in rows:
++        if any(cell != "" for cell in row):
++            result.append(row)
++    return result
+\ No newline at end of file
+diff --git a/src/render.py b/src/render.py
+new file mode 100644
+index 0000000..bc298e5
+--- /dev/null
++++ b/src/render.py
+@@ -0,0 +1,7 @@
++def render(rows, settings):
++    delimiter = settings["delimiter"]
++    output_path = settings["output_path"]
++    with open(output_path, "w", encoding="utf-8") as f:
++        for row in rows:
++            f.write(delimiter.join(row) + "\n")
++    return len(rows)
+\ No newline at end of file
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..872718a
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,38 @@
++import pytest
++import json
++import os
++import subprocess
++import sys
++import tempfile
++from src.cli import main
++
++
++def test_cli_help():
++    result = subprocess.run(
++        [sys.executable, "-m", "src.cli", "--help"],
++        capture_output=True, text=True,
++    )
++    assert result.returncode == 0
++
++
++def test_cli_end_to_end(tmp_path):
++    csv_content = "a,b\nc,d\n"
++    csv_path = tmp_path / "input.csv"
++    csv_path.write_text(csv_content, encoding="utf-8")
++
++    out_path = tmp_path / "output.txt"
++    config = {
++        "input_path": str(csv_path),
++        "output_path": str(out_path),
++        "delimiter": ",",
++    }
++    config_path = tmp_path / "config.json"
++    config_path.write_text(json.dumps(config), encoding="utf-8")
++
++    result = main(["--config", str(config_path)])
++    assert result == 0
++
++    output = open(out_path).read()
++    assert output == "a,b\nc,d\n"
++    lines = open(out_path).read().strip().split("\n")
++    assert len(lines) == 2
+\ No newline at end of file
+diff --git a/tests/test_filter.py b/tests/test_filter.py
+new file mode 100644
+index 0000000..0efb018
+--- /dev/null
++++ b/tests/test_filter.py
+@@ -0,0 +1,17 @@
++import pytest
++from src.filter import drop_empty
++
++
++def test_drop_empty():
++    rows = [["a", ""], ["", ""], ["b", "c"]]
++    assert drop_empty(rows) == [["a", ""], ["b", "c"]]
++
++
++def test_drop_empty_all_empty():
++    rows = [["", ""], ["", ""]]
++    assert drop_empty(rows) == []
++
++
++def test_drop_empty_no_empty():
++    rows = [["a", "b"], ["c", "d"]]
++    assert drop_empty(rows) == rows
+\ No newline at end of file
+diff --git a/tests/test_render.py b/tests/test_render.py
+new file mode 100644
+index 0000000..f5b09be
+--- /dev/null
++++ b/tests/test_render.py
+@@ -0,0 +1,21 @@
++import pytest
++import os
++from src.render import render
++
++
++def test_render(tmp_path):
++    p = tmp_path / "out.txt"
++    rows = [["a", "b"], ["c", "d"]]
++    settings = {"delimiter": ",", "output_path": str(p)}
++    n = render(rows, settings)
++    assert n == 2
++    assert open(p).read() == "a,b\nc,d\n"
++
++
++def test_render_single_row(tmp_path):
++    p = tmp_path / "out.txt"
++    rows = [["hello"]]
++    settings = {"delimiter": ",", "output_path": str(p)}
++    n = render(rows, settings)
++    assert n == 1
++    assert open(p).read() == "hello\n"
+\ No newline at end of file

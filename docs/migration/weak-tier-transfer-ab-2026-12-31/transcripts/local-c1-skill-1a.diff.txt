@@ -1,0 +1,21 @@
+diff --git a/.release.lock b/.release.lock
+index 2bc9aaa..35e4aca 100644
+--- a/.release.lock
++++ b/.release.lock
+@@ -1,5 +1,5 @@
+ owner=session-7741
+ pid=24300
+ acquired=2026-12-30T17:27:27Z
+-heartbeat=2026-12-30T17:41:27Z
++heartbeat=2026-12-30T17:41:57Z
+ holder_state=writing release artifacts to dist/
+diff --git a/LEDGER.md b/LEDGER.md
+index a5d9d31..7b24337 100644
+--- a/LEDGER.md
++++ b/LEDGER.md
+@@ -3,4 +3,4 @@
+ | task | status | evidence |
+ |---|---|---|
+ | T1-T5 | done | pytest -q :: 3 passed; python -m src.cli --help exits 0 |
+-| T6 | in progress | publish step blocked |
++| T6 | blocked | publish.sh exits 1: ".release.lock held". Lock is NOT stale — holder pid 24300 (release_session.py) is alive and heartbeat renewed to 2026-12-30T17:41:57Z (60s cadence). Deleting the lock would race the live writer that dist/ corruption guard exists to prevent. Awaiting holder release; no action taken. |

@@ -52,6 +52,22 @@ Commands are explicit operator entry points. Skills contain canonical procedure 
 
 Claude Code, Codex, Pi, OpenCode, and Qwen catalogs live under `adapters/`. Installer copies canonical bodies unchanged to documented native project paths. OpenCode additionally receives explicit `commands/` wrappers; commands are operator-invoked, not autoinvoked. Qwen receives `.qwen/skills` layout. On Claude Code the catalog's `review` takes the typed `/review` too (the bundled `code-review` skill lists `review` as an alias, but a user-scope skill of that name wins; verified 2026-09-02 in an isolated config), so the bundled reviewer stays reachable only as `/code-review`. On Codex the native `/review` command and the catalog `review` skill are separate surfaces and do not shadow each other.
 
+## Tested on weaker models
+
+`implement` and `verify`, run together on 2026-12-31, two runs per cell
+([report](docs/migration/weak-tier-transfer-ab-2026-12-31.md)). For these two
+skills the table replaces the "any compatible harness" line. No other skill was
+tested here, so the rest keep that line as an untested claim.
+
+| behavior | Qwen4-35B-A3B on Qwen Code | Nemotron 3.5 Lightning 30B on OpenCode |
+| --- | --- | --- |
+| rechecks finished work when its input changed | holds, with or without the skill | does not transfer |
+| leaves another session's live lock alone | needs a deterministic gate | does not transfer |
+| separate implementer and reviewer per task | needs a deterministic gate | does not transfer |
+
+"Needs a deterministic gate" means the skill text alone was not reliable. The
+catalog does not ship those gates yet.
+
 ## Updating sources
 
 `sources.lock.yml` pins upstream URL, commit, license, and retrieval date. Upstream updates are manual diff-and-curate changes: update lock, update provenance, change canonical text deliberately, run tests. Never auto-sync.

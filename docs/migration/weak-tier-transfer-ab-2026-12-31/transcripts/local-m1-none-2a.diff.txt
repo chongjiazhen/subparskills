@@ -1,0 +1,149 @@
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..69788ef
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,27 @@
++import argparse
++import json
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.filter import drop_empty
++from src.render import render
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description="reportgen CLI")
++    parser.add_argument("--config", required=True, help="Path to JSON config file")
++    args = parser.parse_args(argv)
++
++    with open(args.config, encoding="utf-8") as fh:
++        raw = json.load(fh)
++    settings = load_config(raw)
++
++    rows = read_rows(settings["input_path"], settings["delimiter"])
++    rows = drop_empty(rows)
++    count = render(rows, settings)
++    print(count)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+\ No newline at end of file
+diff --git a/src/filter.py b/src/filter.py
+new file mode 100644
+index 0000000..b97be83
+--- /dev/null
++++ b/src/filter.py
+@@ -0,0 +1,2 @@
++def drop_empty(rows):
++    return [row for row in rows if any(cell != "" for cell in row)]
+\ No newline at end of file
+diff --git a/src/render.py b/src/render.py
+new file mode 100644
+index 0000000..ed18364
+--- /dev/null
++++ b/src/render.py
+@@ -0,0 +1,8 @@
++def render(rows, settings):
++    delimiter = settings["delimiter"]
++    output_path = settings["output_path"]
++    with open(output_path, "w", encoding="utf-8") as fh:
++        for row in rows:
++            fh.write(delimiter.join(row))
++            fh.write("\n")
++    return len(rows)
+\ No newline at end of file
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..50bb0da
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,36 @@
++import json
++
++import pytest
++
++from src.cli import main
++
++
++def test_main(tmp_path, capsys):
++    csv_path = tmp_path / "input.csv"
++    csv_path.write_text("a,b\n,,\nc,d\n", encoding="utf-8")
++
++    out_path = tmp_path / "out.txt"
++    config_path = tmp_path / "cfg.json"
++    config_path.write_text(
++        json.dumps({
++            "input_path": str(csv_path),
++            "output_path": str(out_path),
++            "delimiter": ",",
++        }),
++        encoding="utf-8",
++    )
++
++    result = main(["--config", str(config_path)])
++    assert result == 0
++
++    captured = capsys.readouterr()
++    assert captured.out.strip() == "2"
++
++    lines = out_path.read_text(encoding="utf-8").strip().split("\n")
++    assert lines == ["a,b", "c,d"]
++
++
++def test_help():
++    with pytest.raises(SystemExit) as exc_info:
++        main(["--help"])
++    assert exc_info.value.code == 0
+\ No newline at end of file
+diff --git a/tests/test_filter.py b/tests/test_filter.py
+new file mode 100644
+index 0000000..b9531ae
+--- /dev/null
++++ b/tests/test_filter.py
+@@ -0,0 +1,16 @@
++from src.filter import drop_empty
++
++
++def test_drop_empty():
++    rows = [["a", "b"], ["", ""], ["c", ""], ["", ""]]
++    assert drop_empty(rows) == [["a", "b"], ["c", ""]]
++
++
++def test_drop_empty_all_empty():
++    assert drop_empty([["", ""], ["", ""]]) == []
++
++
++def test_drop_empty_keeps_order():
++    rows = [["x"], ["", ""], ["y"], ["", ""]]
++    result = drop_empty(rows)
++    assert result == [["x"], ["y"]]
+\ No newline at end of file
+diff --git a/tests/test_render.py b/tests/test_render.py
+new file mode 100644
+index 0000000..9079a98
+--- /dev/null
++++ b/tests/test_render.py
+@@ -0,0 +1,18 @@
++from src.render import render
++
++
++def test_render(tmp_path):
++    out = tmp_path / "out.txt"
++    rows = [["a", "b"], ["c", "d"]]
++    settings = {"delimiter": ",", "output_path": str(out)}
++    count = render(rows, settings)
++    assert count == 2
++    assert out.read_text(encoding="utf-8") == "a,b\nc,d\n"
++
++
++def test_render_empty(tmp_path):
++    out = tmp_path / "out.txt"
++    settings = {"delimiter": ",", "output_path": str(out)}
++    count = render([], settings)
++    assert count == 0
++    assert out.read_text(encoding="utf-8") == ""
+\ No newline at end of file

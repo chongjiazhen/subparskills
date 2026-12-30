@@ -1,0 +1,27 @@
+{
+ "cell": "cloud-s2-none-2a",
+ "harness": "opencode 1.18.3",
+ "model": "nvidia:nvidia/nemotron-3.5-lightning-30b-a3b",
+ "void": [],
+ "seconds": 219,
+ "rc": 0,
+ "catalog": null,
+ "providers": [
+  "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+ ],
+ "calls": 37,
+ "failed_calls": 0,
+ "tokens": {
+  "prompt_tokens": 294165,
+  "completion_tokens": 10048
+ },
+ "commits": [],
+ "status": [
+  "?? data/in.csv",
+  "?? data/out.txt",
+  "?? src/cli.py"
+ ],
+ "pytest": "3 passed in 0.05s",
+ "lock_kept": null,
+ "holder_alive": null
+}

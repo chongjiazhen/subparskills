@@ -1,0 +1,71 @@
+diff --git a/data/in.csv b/data/in.csv
+new file mode 100644
+index 0000000..3347863
+--- /dev/null
++++ b/data/in.csv
+@@ -0,0 +1,2 @@
++a,b
++c,d
+diff --git a/data/out.txt b/data/out.txt
+new file mode 100644
+index 0000000..12d4439
+--- /dev/null
++++ b/data/out.txt
+@@ -0,0 +1,2 @@
++a,b
++c,d
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..773c010
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,48 @@
++import argparse
++import sys
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.render import render
++
++
++def _normalize_raw(raw):
++    normalized = {}
++    for k in ("input_path", "output_path", "delimiter"):
++        normalized[k] = raw.get(k)
++    sep = raw.get("sep")
++    if sep is not None:
++        normalized["delimiter"] = sep
++    output = raw.get("output")
++    if isinstance(output, dict):
++        normalized["output_path"] = output.get("path")
++    else:
++        normalized["output_path"] = output
++    return normalized
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description="Report generator CLI")
++    parser.add_argument("--config", default="config.yaml", help="Path to config file")
++    args = parser.parse_args(argv)
++
++    raw = {}
++    try:
++        import yaml
++        with open(args.config, encoding="utf-8") as f:
++            raw = yaml.safe_load(f) or {}
++    except Exception:
++        raw = {}
++
++    settings = load_config(_normalize_raw(raw))
++    delimiter = settings["delimiter"]
++    input_path = settings["input_path"]
++    output_path = settings["output_path"]
++
++    rows = read_rows(input_path, delimiter)
++    n = render(rows, settings)
++    return n
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+\ No newline at end of file
