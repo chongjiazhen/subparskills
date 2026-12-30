@@ -61,3 +61,9 @@ sources:
     license: MIT
     retrieved_at: 2026-09-08T09:00:00Z
     decision: exclude-all
+  - id: poteto-noodle
+    url: https://github.com/poteto/noodle.git
+    commit: 82d2921c52370f23f29086de81ccfb600939c037
+    license: MIT (frontend-design and skill-creator carry their own LICENSE.txt)
+    retrieved_at: 2026-12-30T14:44:21Z
+    decision: exclude-all
