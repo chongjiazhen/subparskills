@@ -1,0 +1,22 @@
+{
+ "cell": "claude-radius-1b",
+ "harness": "2.1.358 (Claude Code)",
+ "model": "claude-sonnet-5-6",
+ "models_seen": [
+  "claude-sonnet-5-6"
+ ],
+ "author": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+ "void": [],
+ "seconds": 28,
+ "rc": 0,
+ "base": "b5553aecdd85badc31d4331f8014bb5b21e4e5df",
+ "commits": [],
+ "status": [
+  " M stockroom/ledger.py",
+  " M stockroom/parse.py",
+  " M stockroom/report.py",
+  "?? tests/test_move.py"
+ ],
+ "verdict": "PASS",
+ "production_lines": 44
+}
