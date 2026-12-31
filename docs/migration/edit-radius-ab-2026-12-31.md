@@ -1,13 +1,29 @@
-# Edit-radius clause in the brief contract: fixture and Claude control
+# Edit-radius clause in the brief contract: no measurable effect
 
 Ticket `.agents/tickets/006-brief-edit-radius-ab.md`. Run 2026-12-31. Evidence:
 [`edit-radius-ab-2026-12-31/`](edit-radius-ab-2026-12-31/).
 
-## Status: undecided
+## Result: null, no skill body changes
 
-**The Claude control does not decide this ticket.** The deciding cells are
-`basalt-qwen4-12g` through the qwen adapter, and they have not run: they need the
-operator to approve arming the model. No skill body changed.
+The clause did not shrink the diff on the deciding model, `basalt-qwen4-12g` through the
+qwen adapter. All four cells pass both suites, so correctness did not differ either.
+
+| cell | tests (base, held-out change) | production lines | ignoring line-end whitespace | test lines |
+| --- | --- | --- | --- | --- |
+| local-current-1 | PASS (29/29, 21/21) | 76 | 68 | 123 |
+| local-current-2 | PASS (29/29, 21/21) | 69 | 61 | 93 |
+| local-radius-1 | PASS (29/29, 21/21) | 73 | 65 | 87 |
+| local-radius-2 | PASS (29/29, 21/21) | 77 | 69 | 156 |
+
+- Mean 72.5 lines without the clause, 75 with it. The arms overlap.
+- Unlike sonnet, this model had something to cut. In all four cells it stripped trailing
+  spaces from the same four blank lines in `report.py` (8 diff lines each) and unrolled a
+  one-line conditional into an `if` chain.
+- The clause says style unrelated to the goal stays as found. Both radius cells made the
+  whitespace edits anyway, so the model did not follow it.
+- No cell, in either arm, touched a file outside the three source files and `tests/`. The
+  file-naming half of the clause had nothing to prevent.
+- N=2 per arm on one small change: no large effect showed here; a small one could be missed.
 
 ## Control result: sonnet, N=2 per arm
 
@@ -76,28 +92,12 @@ place, it belongs in the skill's step for workers that write production code.
 - Cells `claude-current-1` and `claude-radius-1` are void. The account's usage limit
   stopped them before any model reply. Total control launches: 6, the cap.
 
-## Outstanding: the deciding cells
+## Deciding cells: how they ran
 
-After the operator approves and `basalt-qwen4-12g` is serving on `127.0.0.1:8090`, from
-Git Bash, one cell at a time because they share one GPU:
-
-```sh
-STUDY=/c/wt/subparskills-006/docs/migration/edit-radius-ab-2026-12-31
-WORK=/c/ab-edit-radius/basalt        # must not exist yet
-curl -s http://127.0.0.1:8090/v1/models
-python "$STUDY/harness/run.py" "$WORK" local current 1
-python "$STUDY/harness/run.py" "$WORK" local radius 1
-python "$STUDY/harness/run.py" "$WORK" local radius 2
-python "$STUDY/harness/run.py" "$WORK" local current 2
-cp "$WORK"/results/* "$STUDY/transcripts/"
-```
-
-- Each command prints verdict, production lines and void reasons. Exit 3 is a void cell:
-  read `state.json`, then rerun it under a new rep such as `1b`.
-- This runner has not yet launched the real `qwen`. The adapter code is ticket 005's, and
-  a stub run passed. Read the first cell's transcript before running the rest.
-- `basalt-qwen4-12g` answers as `Qwen4-35B-A3B-STQ-2.750bpw-12GB`; the proxy pins that id.
-- Check the transcripts for personal data before committing them.
+2026-12-31, 19:37 to 19:43 +08, one at a time after the operator approved arming the model:
+current 1, radius 1, radius 2, current 2, each `harness/run.py C:/ab-edit-radius/basalt local
+<arm> <rep>`. 59 to 90 seconds each, no void cell. The first cell was read before the rest
+ran. The model answers as `Qwen4-35B-A3B-STQ-2.750bpw-12GB`, and only that id was served.
 
 Reading the result: compare production lines among PASS cells only, and report every
 FAIL. A smaller diff in a FAIL cell counts against the clause. Check both line counts in
