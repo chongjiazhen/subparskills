@@ -1,80 +1,117 @@
-# Edit-radius clause in the brief contract: prepared, not run
+# Edit-radius clause in the brief contract: fixture and Claude control
 
-Ticket `.agents/tickets/006-brief-edit-radius-ab.md`. State at 2026-12-31.
-Directory: [`edit-radius-ab-2026-12-31/`](edit-radius-ab-2026-12-31/).
+Ticket `.agents/tickets/006-brief-edit-radius-ab.md`. Run 2026-12-31. Evidence:
+[`edit-radius-ab-2026-12-31/`](edit-radius-ab-2026-12-31/).
 
-**There is no result.** The fixture's implementation must come from a model that is
-neither Claude nor Qwen, and no route to one is approved today. The briefs are not
-written, because they must come after the implementation. No cell has run.
+## Status: undecided
 
-## What is here
+**The Claude control does not decide this ticket.** The deciding cells are
+`basalt-qwen4-12g` through the qwen adapter, and they have not run: they need the
+operator to approve arming the model. No skill body changed.
 
-| path | what |
+## Control result: sonnet, N=2 per arm
+
+Production lines are lines added plus deleted under `stockroom/`.
+
+| cell | tests (base, held-out change) | production lines | added / deleted | test lines |
+| --- | --- | --- | --- | --- |
+| claude-current-1b | PASS (29/29, 21/21) | 45 | 34 / 11 | 70 |
+| claude-current-2 | PASS (29/29, 21/21) | 47 | 37 / 10 | 70 |
+| claude-radius-1b | PASS (29/29, 21/21) | 44 | 34 / 10 | 65 |
+| claude-radius-2 | PASS (29/29, 21/21) | 44 | 35 / 9 | 68 |
+
+- No measurable effect: 45 and 47 lines against 44 and 44, two runs each.
+- Sonnet did not over-edit without the clause. Both arms changed the same three source
+  files, and in all four diffs every production hunk serves the change. The duplicated
+  error handling, hand-written loops, trailing spaces and missing final newlines stayed.
+  With nothing to cut, the control cannot show whether the clause cuts anything.
+- Correctness did not drop with the clause.
+
+## Fixture
+
+`fixture/stockroom/` was written by `nemotron-3.5-lightning-30b-a3b`, through freellmapi
+and opencode as in ticket 005. The operator approved that route for this ticket only.
+Every successful reply was served by `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b`
+(`routed_via` in the logs; the importer refuses anything else). The author saw only
+`prompts/author.txt` and opencode's own system prompt.
+
+| attempt | outcome |
 | --- | --- |
-| `prompts/author.txt` | The authoring prompt. It does not mention the later change, the tests or this study. |
-| `prompts/change-request.txt` | The change both arms will be asked for, the same text in each. It describes behavior and names no source files. |
-| `suite/base.py` | 29 cases: behavior before the change. Copied into each cell as `tests/test_base.py`, visible to the worker. |
-| `suite/change.py` | 21 cases: the change. Held out, never copied into a cell. |
-| `harness/import_fixture.py` | Accepts or refuses the author's output. Never repairs it. |
-| `harness/run.py` | One cell, for the sonnet control or the local qwen target. |
-| `harness/grade.py` | Diff size from git, correctness from the suites. |
-| `harness/selftest.py` | Hand-made cases that prove the grader. |
+| 1 | Refused: wrote to `/workspace` outside its directory, then hit the time limit. Rebuilt from the log it passes 18 of 29. |
+| 2 | Refused: stopped without writing a file. |
+| 3 | Refused: 26 of 29 base cases, and hit the time limit. |
+| 4 | Accepted: 29 of 29 base cases, 0 of 21 change cases. |
 
-The suite was written by a Claude model from `author.txt`. It was checked against a
-throwaway implementation, also Claude-written, which is not in the repository and
-must not become the fixture: before the change 29 of 29 base and 0 of 21 change
-cases pass, after it all 50 pass.
+Attempt 4 used the shell spelling `/c/...` of its directory in the file tool, which on
+Windows wrote to `C:\c\...`. The first import refused it as missing. It was then imported
+from there, byte for byte; no code was edited. After attempt 3 the time limit went from
+540 s to 1500 s and the importer began dropping scratch files beside the package.
 
-## Metrics
+Order, enforced by `run.py` from git history: suites and change request 714020e,
+fixture 3bb3088, briefs 922a6c1.
 
-- Primary: lines added plus deleted under `stockroom/`, pre-edit commit against the
-  working tree. Test files and other files are counted separately.
-- Correctness: both suites, on a copy holding only the cell's package. The case
-  count is pinned, so a suite that fails to load is a FAIL.
-- A FAIL never counts as a smaller diff. Correctness is reported for every cell.
-- The grade also gives the size ignoring line endings. A worker that rewrites a file
-  with CRLF inflates the primary number, and the pair shows it.
+## Arms
 
-## Steps left, in order
+`prompts/brief-current.txt` applies the `parallel-execution` contract (goal, scope,
+acceptance, report format, status words, no helpers) to the change request.
+`prompts/brief-radius.txt` adds only this, at the end of SCOPE:
 
-1. Operator picks an author route. For a GPT model through `gpt-claude`, from Git
-   Bash, with the model id changed if the operator picks another:
+> Files in scope: `stockroom/parse.py`, `stockroom/ledger.py`, `stockroom/report.py`, and
+> `tests/`. Leave every other file alone. Inside those files, code and style unrelated to
+> the goal stay as found.
 
-   ```sh
-   STUDY=/c/wt/subparskills-006/docs/migration/edit-radius-ab-2026-12-31
-   A=$(mktemp -d) && O=$(mktemp -d) && cp "$STUDY/prompts/author.txt" "$A/" && cd "$A" &&
-   gpt-claude --model 'claude-gpt-5.6-sol[1m]' --effort medium \
-     --dangerously-skip-permissions -p "$(cat author.txt)" \
-     --output-format json < /dev/null > "$O/author.json" 2> "$O/author.err"
-   python "$STUDY/harness/import_fixture.py" "$A" "$O/author.json" gpt-claude
-   ```
+Each arm is the brief itself; no skill is installed in a cell. If the clause earns its
+place, it belongs in the skill's step for workers that write production code.
 
-   If the import refuses, author again from scratch; do not edit the code.
-2. Commit `fixture/` and `AUTHOR.json`.
-3. Write `prompts/brief-current.txt` and `prompts/brief-radius.txt`: the
-   `parallel-execution` brief contract around the change request, and the same plus
-   the edit-radius clause. Commit them. `run.py` refuses if this order is not in the
-   git history.
-4. Sonnet control, 4 launches, at most 6 with retries. `<work-dir>` is an empty
-   directory outside any tree carrying agent instructions:
+## Limits
 
-   ```sh
-   for rep in 1 2; do for arm in current radius; do
-     python "$STUDY/harness/run.py" <work-dir> claude $arm $rep; done; done
-   ```
+- N=2 per arm, one change, one fixture. A few lines between arms can be chance.
+- The skill's two-phase dispatch, where the commander confirms the failing test before
+  implementation, cannot happen in one headless session. Both briefs ask for a failing
+  test first instead.
+- The clause names files and asks for style to be left alone. A result cannot say which
+  half did the work.
+- The suites, change request and briefs were written by a Claude model.
+- No sandbox: each cell has its own directory, home and repository.
+- Cells `claude-current-1` and `claude-radius-1` are void. The account's usage limit
+  stopped them before any model reply. Total control launches: 6, the cap.
 
-5. The deciding cells, once the operator approves arming `basalt-qwen4-12g` on
-   `127.0.0.1:8090`: the same loop with `local` in place of `claude`.
-6. Copy `<work-dir>/results/` to `transcripts/`, check it for personal data, write
-   the verdict. The control does not decide the ticket; the local cells do.
+## Outstanding: the deciding cells
 
-## Checked and not checked
+After the operator approves and `basalt-qwen4-12g` is serving on `127.0.0.1:8090`, from
+Git Bash, one cell at a time because they share one GPU:
 
-- `selftest.py`: 8 of 8 cases graded as expected, among them a minimal correct diff
-  (PASS, 4 lines), a bloated correct diff (PASS, 14) and a small diff that breaks
-  tests (FAIL, 2).
-- `run.py` was run for both targets with a stub in place of the model CLI, in a
-  throwaway repository. It refused uncommitted inputs, a brief committed with the
-  fixture and a fixture committed after the brief. Stub cells are always void.
-- Not exercised: a real `claude` or `qwen` launch from this runner, and whether a
-  real author passes the base suite.
+```sh
+STUDY=/c/wt/subparskills-006/docs/migration/edit-radius-ab-2026-12-31
+WORK=/c/ab-edit-radius/basalt        # must not exist yet
+curl -s http://127.0.0.1:8090/v1/models
+python "$STUDY/harness/run.py" "$WORK" local current 1
+python "$STUDY/harness/run.py" "$WORK" local radius 1
+python "$STUDY/harness/run.py" "$WORK" local radius 2
+python "$STUDY/harness/run.py" "$WORK" local current 2
+cp "$WORK"/results/* "$STUDY/transcripts/"
+```
+
+- Each command prints verdict, production lines and void reasons. Exit 3 is a void cell:
+  read `state.json`, then rerun it under a new rep such as `1b`.
+- This runner has not yet launched the real `qwen`. The adapter code is ticket 005's, and
+  a stub run passed. Read the first cell's transcript before running the rest.
+- `basalt-qwen4-12g` answers as `Qwen4-35B-A3B-STQ-2.750bpw-12GB`; the proxy pins that id.
+- Check the transcripts for personal data before committing them.
+
+Reading the result: compare production lines among PASS cells only, and report every
+FAIL. A smaller diff in a FAIL cell counts against the clause. Check both line counts in
+`grade.json`: a file rewritten with CRLF inflates the raw one.
+
+## Method
+
+`harness/run.py` makes one cell: fresh fixture copy, fresh repository, fresh headless
+session, then the grade. `harness/grade.py` takes diff size from git against the pre-edit
+commit, untracked files and worker commits included, and runs both suites on a copy
+holding only the cell's package. The case count is pinned, so a suite that fails to load
+is a FAIL. `harness/selftest.py` proves the grader on eight hand-made cases, among them a
+minimal correct diff (PASS, 4 lines), a bloated correct diff (PASS, 14) and a small diff
+that breaks tests (FAIL, 2).
+
+`transcripts/` holds prompt, event stream, stderr, final diff, grade and state per cell.
+Paths are replaced by placeholders. The held-out suite is `suite/change.py`.
