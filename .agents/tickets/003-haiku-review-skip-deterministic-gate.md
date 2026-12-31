@@ -1,8 +1,8 @@
 # 003: A weaker model cannot skip `implement`'s per-task review
 
-Status: ready-for-agent
-Claimed by: -
-Claimed at: -
+Status: claimed
+Claimed by: claude-opus-5-6
+Claimed at: 2026-12-31T05:05:48Z
 Blocked by: 005
 
 ## Outcome
