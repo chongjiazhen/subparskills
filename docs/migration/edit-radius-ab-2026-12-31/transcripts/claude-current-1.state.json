@@ -1,0 +1,20 @@
+{
+ "cell": "claude-current-1",
+ "harness": "2.1.358 (Claude Code)",
+ "model": "claude-sonnet-5-6",
+ "models_seen": [
+  "<synthetic>"
+ ],
+ "author": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+ "void": [
+  "wrong model",
+  "harness rc 1"
+ ],
+ "seconds": 3,
+ "rc": 1,
+ "base": "396316be4a0682e041c43498d4e2129762c57f55",
+ "commits": [],
+ "status": [],
+ "verdict": "FAIL",
+ "production_lines": 0
+}

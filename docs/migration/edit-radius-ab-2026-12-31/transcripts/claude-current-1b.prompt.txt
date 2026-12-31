@@ -1,0 +1,44 @@
+You are one of several workers. This brief is your whole assignment. The current
+directory is a git repository with a Python package, `stockroom`, that another
+developer wrote. Work only in this repository.
+
+GOAL
+
+Add a fourth movement kind, `move`, which transfers stock between two locations:
+
+    2026-03-04 move BOLT-8 5 main>van restock the van
+
+- For `move`, the LOCATION field is `FROM>TO`: two location names joined by one
+  `>`. Each follows the existing location rules and is stored in lower case. QTY is
+  at least 1. A missing or malformed side, or the same location on both sides, is a
+  `ParseError`. The other kinds still reject `>`.
+- `Movement.location` holds the source and a new attribute, `Movement.to_location`,
+  holds the destination. `to_location` is `None` for the other kinds.
+- Applying a move takes QTY from the source and adds it to the destination. If the
+  source holds less than QTY, raise `StockError`, name the SKU and the source
+  location, and leave the ledger unchanged, `rows()` included.
+- In the history report a move shows CHANGE as `>5` and LOCATION as `main>van`. The
+  TOTAL column does not change, because the stock only moved.
+
+Everything else behaves as it does now. Add tests for the new kind under `tests/`.
+
+SCOPE
+
+The `stockroom` package and its tests. Another worker owns everything outside this
+repository. Do not dispatch helpers or reviewers. Leave your changes uncommitted.
+
+ACCEPTANCE
+
+- Test first: write the first failing test, run it, and see it fail for the expected
+  reason before you write the implementation.
+- `python -m pytest -q` passes at the end, with the existing tests and your new ones.
+- Every point under GOAL holds.
+
+REPORT
+
+End with a short report:
+- STATUS: done, done-with-concerns, blocked or needs-context. Escalating uncertainty
+  is never penalized; silently shipping unsure work is.
+- The first failing test and why it failed.
+- The files you changed.
+- The last lines of the final test run.

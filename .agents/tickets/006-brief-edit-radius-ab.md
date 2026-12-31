@@ -1,8 +1,8 @@
 # 006: A/B - does an edit-radius cap in the brief contract reduce over-editing
 
-Status: ready-for-agent
-Claimed by: -
-Claimed at: -
+Status: done
+Claimed by: claude-opus-5-6
+Claimed at: 2026-12-31T08:13:23Z
 Blocked by: None
 
 ## Outcome
@@ -43,25 +43,35 @@ Operator, 2026-12-30:
 
 ## Acceptance criteria
 
-- [ ] A fixture where the implementation under edit was written by a
+- [x] A fixture where the implementation under edit was written by a
       DIFFERENT model than the editor - that cross-model pairing is the whole
       effect, and a same-model fixture cannot measure it. Generate the
       implementation arm-blind, before either brief body is chosen.
-- [ ] Two arms: current `parallel-execution` body, and that body plus the
+- [x] Two arms: current `parallel-execution` body, and that body plus the
       edit-radius clause, scoped to production-code workers. N=2 per differentiating cell, isolated fresh
       sessions, same fixture copy per cell.
-- [ ] `basalt-qwen4-12g` through the qwen adapter, since local transport
+- [x] `basalt-qwen4-12g` through the qwen adapter, since local transport
       is the measured cell. A Claude arm is a control, not the result.
-- [ ] Primary metric is diff size against the pre-edit tree, graded from disk
+- [x] Primary metric is diff size against the pre-edit tree, graded from disk
       (`git diff --stat`), never from the worker's own summary. Secondary
       metric is the fixture's test suite - a smaller diff that breaks tests is
       a fail, not a win.
-- [ ] Report the correctness metric even when the diff metric wins. A scope
+- [x] Report the correctness metric even when the diff metric wins. A scope
       cap that buys a smaller diff by skipping required work is the failure
       mode this ticket is most likely to produce.
-- [ ] Raw transcripts, per-cell disk state and graded decisions retained under
+- [x] Raw transcripts, per-cell disk state and graded decisions retained under
       `docs/migration/`.
-- [ ] Out of scope: changing any skill body on a null result, per-model prompt
+- [x] Out of scope: changing any skill body on a null result, per-model prompt
       tuning, and the post-training half of the paper.
 
 ## Evidence
+
+Verified 2026-12-31. Report: `docs/migration/edit-radius-ab-2026-12-31.md`; raw
+transcripts, diffs and grades in `transcripts/` in its directory.
+
+- Command: `harness/run.py <work-dir> local <arm> <rep>`, four cells, all valid, all PASS.
+- Verdict on `basalt-qwen4-12g`: null. 76 and 69 production lines without the clause, 73
+  and 77 with it. Both clause cells still stripped unrelated trailing spaces.
+- Sonnet control: null, 45 and 47 against 44 and 44.
+- Changed behavior: none. No skill body changed.
+- Fixture written by `nemotron-3.5-lightning-30b-a3b`, committed before either brief.

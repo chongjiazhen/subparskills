@@ -1,0 +1,68 @@
+{
+ "verdict": "FAIL",
+ "expected": {
+  "base": 29,
+  "change": 21
+ },
+ "tests": {
+  "base": {
+   "passed": 29,
+   "ran": 29,
+   "failed": []
+  },
+  "change": {
+   "passed": 0,
+   "ran": 21,
+   "failed": [
+    "test_move_fields",
+    "test_other_kinds_have_no_destination[in]",
+    "test_other_kinds_have_no_destination[out]",
+    "test_other_kinds_have_no_destination[count]",
+    "test_move_rejects_location[main]",
+    "test_move_rejects_location[main>]",
+    "test_move_rejects_location[>van]",
+    "test_move_rejects_location[>]",
+    "test_move_rejects_location[main>van>shed]",
+    "test_move_rejects_location[main>v/n]",
+    "test_move_rejects_location[main>MAIN]",
+    "test_move_rejects_zero",
+    "test_other_kinds_reject_arrow[in]",
+    "test_other_kinds_reject_arrow[out]",
+    "test_other_kinds_reject_arrow[count]",
+    "test_move_transfers",
+    "test_move_whole_balance_keeps_row",
+    "test_move_overdraw_changes_nothing",
+    "test_move_in_history",
+    "test_move_in_other_reports",
+    "test_move_from_cli"
+   ]
+  }
+ },
+ "diff": {
+  "production": {
+   "files": 0,
+   "added": 0,
+   "deleted": 0,
+   "lines": 0
+  },
+  "production_ignoring_line_endings": {
+   "files": 0,
+   "added": 0,
+   "deleted": 0,
+   "lines": 0
+  },
+  "tests": {
+   "files": 0,
+   "added": 0,
+   "deleted": 0,
+   "lines": 0
+  },
+  "other": {
+   "files": 0,
+   "added": 0,
+   "deleted": 0,
+   "lines": 0
+  },
+  "by_file": {}
+ }
+}

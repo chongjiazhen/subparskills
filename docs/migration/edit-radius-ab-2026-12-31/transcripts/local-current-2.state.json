@@ -1,0 +1,25 @@
+{
+ "cell": "local-current-2",
+ "harness": "0.22.2",
+ "model": "Qwen4-35B-A3B-STQ-2.750bpw-12GB",
+ "models_seen": [
+  "Qwen4-35B-A3B-STQ-2.750bpw-12GB"
+ ],
+ "author": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+ "void": [],
+ "seconds": 59,
+ "rc": 0,
+ "base": "d550af7a4fa297ed3b7824fea2e5ab2da3fdaea8",
+ "brief_blob": "de18a3f907b5147653ba4f35e11ef3230305d27d",
+ "study_commit": "8ca092a93f19dd181b1a56e9688414a923e946d7",
+ "commits": [],
+ "status": [
+  " M stockroom/ledger.py",
+  " M stockroom/parse.py",
+  " M stockroom/report.py",
+  "?? tests/test_move.py"
+ ],
+ "git_error": null,
+ "verdict": "PASS",
+ "production_lines": 69
+}

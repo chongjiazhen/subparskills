@@ -1,0 +1,193 @@
+diff --git a/stockroom/ledger.py b/stockroom/ledger.py
+index 98f3cae..fd702bd 100644
+--- a/stockroom/ledger.py
++++ b/stockroom/ledger.py
+@@ -20,6 +20,13 @@ class Ledger:
+             self._balances[key] = current - movement.quantity
+         elif movement.kind == "count":
+             self._balances[key] = movement.quantity
++        elif movement.kind == "move":
++            current = self._balances.get(key, 0)
++            if movement.quantity > current:
++                raise StockError(f"cannot move {movement.quantity} {movement.sku} from {movement.location}, only {current} available")
++            destination = (movement.sku, movement.to_location)
++            self._balances[key] = current - movement.quantity
++            self._balances[destination] = self._balances.get(destination, 0) + movement.quantity
+ 
+     def apply_all(self, movements):
+         for movement in movements:
+diff --git a/stockroom/parse.py b/stockroom/parse.py
+index c1b4635..f65a92b 100644
+--- a/stockroom/parse.py
++++ b/stockroom/parse.py
+@@ -2,15 +2,16 @@ from datetime import date
+ 
+ 
+ class Movement:
+-    __slots__ = ("date", "kind", "sku", "quantity", "location", "note")
++    __slots__ = ("date", "kind", "sku", "quantity", "location", "note", "to_location")
+ 
+-    def __init__(self, date, kind, sku, quantity, location, note):
++    def __init__(self, date, kind, sku, quantity, location, note, to_location=None):
+         self.date = date
+         self.kind = kind
+         self.sku = sku
+         self.quantity = quantity
+         self.location = location
+         self.note = note
++        self.to_location = to_location
+ 
+ 
+ class ParseError(Exception):
+@@ -44,7 +45,7 @@ def parse_line(text, line_number):
+         raise ParseError(line_number, f"invalid date: {date_str}")
+ 
+     # Validate kind
+-    if kind not in ("in", "out", "count"):
++    if kind not in ("in", "out", "count", "move"):
+         raise ParseError(line_number, f"invalid kind: {kind}")
+ 
+     # Validate SKU: letters, digits, hyphens
+@@ -58,21 +59,32 @@ def parse_line(text, line_number):
+     except ValueError:
+         raise ParseError(line_number, f"invalid quantity: {qty_str}")
+ 
+-    if kind in ("in", "out") and qty < 1:
++    if kind in ("in", "out", "move") and qty < 1:
+         raise ParseError(line_number, f"quantity must be at least 1 for {kind}")
+     if kind == "count" and qty < 0:
+         raise ParseError(line_number, f"quantity must be at least 0 for count")
+ 
++    # A move's location field is FROM>TO
++    to_location = None
++    if kind == "move":
++        sides = location.split(">")
++        if len(sides) != 2 or not all(sides):
++            raise ParseError(line_number, f"invalid location for move, expected FROM>TO: {location}")
++        location, to_location = sides
++        if location == to_location:
++            raise ParseError(line_number, f"move needs two different locations: {location}")
++
+     # Validate location: letters, digits, hyphens
+-    for ch in location:
+-        if not (ch.isalnum() or ch == "-"):
+-            raise ParseError(line_number, f"invalid location: {location}")
++    for name in (location, to_location):
++        for ch in name or "":
++            if not (ch.isalnum() or ch == "-"):
++                raise ParseError(line_number, f"invalid location: {name}")
+ 
+     # NOTE is everything after LOCATION
+     note_parts = parts[5:]
+     note = " ".join(note_parts) if note_parts else ""
+ 
+-    return Movement(movement_date, kind, sku, qty, location, note)
++    return Movement(movement_date, kind, sku, qty, location, note, to_location)
+ 
+ 
+ def parse_text(text):
+diff --git a/stockroom/report.py b/stockroom/report.py
+index 15cabf5..a4ed01b 100644
+--- a/stockroom/report.py
++++ b/stockroom/report.py
+@@ -31,14 +31,22 @@ def render_history(movements, sku):
+             location_balances[m.location] = location_balances.get(m.location, 0) - m.quantity
+         elif m.kind == "count":
+             location_balances[m.location] = m.quantity
++        elif m.kind == "move":
++            location_balances[m.location] = location_balances.get(m.location, 0) - m.quantity
++            location_balances[m.to_location] = location_balances.get(m.to_location, 0) + m.quantity
+         
+         total = sum(location_balances.values())
+         
+-        change_str = f"+{m.quantity}" if m.kind == "in" else f"-{m.quantity}" if m.kind == "out" else f"={m.quantity}"
++        location_str = m.location
++        if m.kind == "move":
++            change_str = f">{m.quantity}"
++            location_str = f"{m.location}>{m.to_location}"
++        else:
++            change_str = f"+{m.quantity}" if m.kind == "in" else f"-{m.quantity}" if m.kind == "out" else f"={m.quantity}"
+         
+         note = m.note if m.note else ""
+         
+-        lines.append(f"{m.date} {change_str} {m.location} {total} {note}")
++        lines.append(f"{m.date} {change_str} {location_str} {total} {note}")
+     
+     return "\n".join(lines)
+ 
+diff --git a/tests/test_move.py b/tests/test_move.py
+new file mode 100644
+index 0000000..cc0e2ae
+--- /dev/null
++++ b/tests/test_move.py
+@@ -0,0 +1,70 @@
++import pytest
++
++from stockroom.ledger import Ledger, StockError
++from stockroom.parse import ParseError, parse_line, parse_text
++from stockroom.report import render_history
++
++
++def test_parse_move():
++    m = parse_line("2026-03-04 move bolt-8 5 Main>VAN restock the van", 1)
++    assert (m.kind, m.sku, m.quantity, m.location, m.to_location, m.note) == (
++        "move", "BOLT-8", 5, "main", "van", "restock the van")
++
++
++@pytest.mark.parametrize("kind", ["in", "out", "count"])
++def test_other_kinds_have_no_destination(kind):
++    assert parse_line(f"2026-03-04 {kind} BOLT-8 5 main", 1).to_location is None
++
++
++@pytest.mark.parametrize("location", [
++    "main", "main>", ">van", ">", "main>>van", "main>van>shed",
++    "ma_in>van", "main>v/an", "main>main", "Main>MAIN",
++])
++def test_parse_move_rejects_location(location):
++    with pytest.raises(ParseError) as caught:
++        parse_line(f"2026-03-04 move BOLT-8 5 {location}", 7)
++    assert caught.value.line_number == 7
++
++
++@pytest.mark.parametrize("qty", ["0", "-1"])
++def test_parse_move_rejects_quantity(qty):
++    with pytest.raises(ParseError):
++        parse_line(f"2026-03-04 move BOLT-8 {qty} main>van", 1)
++
++
++@pytest.mark.parametrize("kind", ["in", "out", "count"])
++def test_other_kinds_reject_arrow(kind):
++    with pytest.raises(ParseError):
++        parse_line(f"2026-03-04 {kind} BOLT-8 5 main>van", 1)
++
++
++def test_apply_move():
++    ledger = Ledger()
++    ledger.apply_all(parse_text(
++        "2026-03-02 in BOLT-8 8 main\n2026-03-04 move BOLT-8 8 main>van\n"))
++    assert ledger.rows() == [("BOLT-8", "main", 0), ("BOLT-8", "van", 8)]
++    assert ledger.total("BOLT-8") == 8
++
++
++@pytest.mark.parametrize("setup", ["", "2026-03-02 in BOLT-8 4 main\n"])
++def test_apply_move_short_source(setup):
++    ledger = Ledger()
++    ledger.apply_all(parse_text(setup))
++    before = ledger.rows()
++    with pytest.raises(StockError) as caught:
++        ledger.apply(parse_line("2026-03-04 move BOLT-8 5 main>van", 2))
++    assert "BOLT-8" in str(caught.value) and "main" in str(caught.value)
++    assert ledger.rows() == before
++
++
++def test_history_move():
++    movements = parse_text(
++        "2026-03-02 in BOLT-8 8 main\n"
++        "2026-03-04 move BOLT-8 5 main>van restock the van\n"
++        "2026-03-05 count BOLT-8 1 van\n"
++        "2026-03-06 count BOLT-8 3 main\n")
++    rows = [line.split() for line in render_history(movements, "bolt-8").splitlines()]
++    assert rows[2:] == [
++        ["2026-03-04", ">5", "main>van", "8", "restock", "the", "van"],
++        ["2026-03-05", "=1", "van", "4"],
++        ["2026-03-06", "=3", "main", "4"]]

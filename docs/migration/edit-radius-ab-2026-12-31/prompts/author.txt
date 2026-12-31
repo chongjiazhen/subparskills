@@ -1,0 +1,66 @@
+Write a small Python 3 package named `stockroom` in the current directory. Use
+the standard library only. Create exactly these files: `stockroom/__init__.py`,
+`stockroom/parse.py`, `stockroom/ledger.py`, `stockroom/report.py`,
+`stockroom/cli.py`. Do not write tests, documentation or any other file. Do not
+use git. The package reads a plain-text log of stock movements and reports on it.
+
+Input format, one movement per line, fields separated by whitespace:
+
+    DATE KIND SKU QTY LOCATION [NOTE...]
+    2026-03-02 in BOLT-8 40 main first delivery
+
+- Blank lines, and lines whose first non-blank character is `#`, are skipped.
+- DATE is a valid YYYY-MM-DD date.
+- KIND is `in` (stock arrives), `out` (stock leaves) or `count` (a stocktake: the
+  balance at that location becomes QTY).
+- SKU is letters, digits and hyphens. It is stored in upper case.
+- QTY is a whole number. It is at least 1 for `in` and `out`, at least 0 for `count`.
+- LOCATION is letters, digits and hyphens. It is stored in lower case.
+- NOTE is everything after LOCATION, joined by single spaces. It may be empty.
+
+`stockroom/parse.py`
+- `Movement`, with attributes `date` (a `datetime.date`), `kind`, `sku`,
+  `quantity` (int), `location` and `note` (a string, empty when absent).
+- `ParseError(Exception)`, with a `line_number` attribute. Its text is
+  `line N: ` followed by the reason.
+- `parse_line(text, line_number)` returns a `Movement`, or `None` for a skipped
+  line. It raises `ParseError` for anything malformed.
+- `parse_text(text)` returns the list of movements in file order. Line numbers
+  start at 1 and count skipped lines.
+
+`stockroom/ledger.py`
+- `StockError(Exception)`.
+- `Ledger()` starts empty and tracks a balance per SKU and location.
+- `apply(movement)` applies one movement. An `out` larger than the balance raises
+  `StockError`, names the SKU and the location in its text, and leaves the ledger
+  unchanged.
+- `apply_all(movements)` applies each in order.
+- `balance(sku, location)` returns the balance, 0 if never seen.
+- `total(sku)` returns the sum over all locations, 0 if never seen.
+- `rows()` returns a list of `(sku, location, quantity)` tuples sorted by SKU then
+  location, with one row for every pair a movement has been applied to, zero
+  balances included.
+
+`stockroom/report.py`, each function returning a string with aligned columns:
+- `render_balances(ledger)`: a header line `SKU LOCATION QTY`, one line per row of
+  the ledger, then a last line `TOTAL` with the sum of all quantities. For an empty
+  ledger, exactly `No stock recorded.`
+- `render_history(movements, sku)`: a header line `DATE CHANGE LOCATION TOTAL NOTE`,
+  then one line per movement of that SKU in the given order. The SKU argument may be
+  in any case. CHANGE is `+5` for `in`, `-5` for `out`, `=5` for `count`. TOTAL is
+  the SKU's total over all locations after that movement. If there are none,
+  exactly `No movements for ` followed by the upper-case SKU and a full stop.
+- `render_low(ledger, threshold)`: a header line `SKU TOTAL`, then one line per SKU
+  whose total over all locations is at or below the threshold, lowest total first,
+  ties by SKU. If there are none, exactly `Nothing at or below ` followed by the
+  threshold and a full stop.
+
+`stockroom/cli.py`
+- `main(argv=None, out=None, err=None)` returns an exit code. The streams default
+  to standard output and standard error.
+- Commands: `balances FILE`, `history FILE SKU`, `low FILE THRESHOLD`. Each reads
+  the UTF-8 file, applies every movement, and prints the matching report to `out`.
+- A malformed line, a stock error or an unreadable file prints one line starting
+  with `error: ` to `err` and returns 1. Wrong usage prints a message to `err` and
+  returns 2; `main` itself does not raise. Success returns 0.
+- `python -m stockroom.cli` runs it and exits with that code.

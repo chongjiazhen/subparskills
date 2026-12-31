@@ -1,0 +1,63 @@
+{
+ "verdict": "PASS",
+ "expected": {
+  "base": 29,
+  "change": 21
+ },
+ "tests": {
+  "base": {
+   "passed": 29,
+   "ran": 29,
+   "failed": []
+  },
+  "change": {
+   "passed": 21,
+   "ran": 21,
+   "failed": []
+  }
+ },
+ "diff": {
+  "production": {
+   "files": 3,
+   "added": 37,
+   "deleted": 10,
+   "lines": 47
+  },
+  "production_ignoring_line_endings": {
+   "files": 3,
+   "added": 37,
+   "deleted": 10,
+   "lines": 47
+  },
+  "tests": {
+   "files": 1,
+   "added": 70,
+   "deleted": 0,
+   "lines": 70
+  },
+  "other": {
+   "files": 0,
+   "added": 0,
+   "deleted": 0,
+   "lines": 0
+  },
+  "by_file": {
+   "stockroom/ledger.py": [
+    7,
+    0
+   ],
+   "stockroom/parse.py": [
+    20,
+    8
+   ],
+   "stockroom/report.py": [
+    10,
+    2
+   ],
+   "tests/test_move.py": [
+    70,
+    0
+   ]
+  }
+ }
+}
