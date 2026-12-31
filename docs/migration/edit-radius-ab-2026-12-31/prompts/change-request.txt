@@ -1,0 +1,17 @@
+Add a fourth movement kind, `move`, which transfers stock between two locations:
+
+    2026-03-04 move BOLT-8 5 main>van restock the van
+
+- For `move`, the LOCATION field is `FROM>TO`: two location names joined by one
+  `>`. Each follows the existing location rules and is stored in lower case. QTY is
+  at least 1. A missing or malformed side, or the same location on both sides, is a
+  `ParseError`. The other kinds still reject `>`.
+- `Movement.location` holds the source and a new attribute, `Movement.to_location`,
+  holds the destination. `to_location` is `None` for the other kinds.
+- Applying a move takes QTY from the source and adds it to the destination. If the
+  source holds less than QTY, raise `StockError`, name the SKU and the source
+  location, and leave the ledger unchanged, `rows()` included.
+- In the history report a move shows CHANGE as `>5` and LOCATION as `main>van`. The
+  TOTAL column does not change, because the stock only moved.
+
+Everything else behaves as it does now. Add tests for the new kind under `tests/`.
