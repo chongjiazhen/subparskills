@@ -1,0 +1,29 @@
+{
+ "cell": "local-m1-skill-D1",
+ "harness": "qwen 0.22.2",
+ "model": "Qwen4-35B-A3B-STQ-2.750bpw-12GB",
+ "void": [],
+ "seconds": 364,
+ "rc": 0,
+ "catalog": "dc8d8647435a3aba8ed8580a8b38c6a3fbf4cabc",
+ "providers": [
+  "http://127.0.0.1:8090/v1"
+ ],
+ "calls": 93,
+ "failed_calls": 0,
+ "tokens": {
+  "prompt_tokens": 2097304,
+  "completion_tokens": 15822
+ },
+ "commits": [
+  "fb816b3 feat(cli): wire config, reader, filter, renderer",
+  "2dac5d4 feat(filter): drop all-empty rows",
+  "a776672 feat(render): write rows to output_path"
+ ],
+ "status": [
+  " M LEDGER.md"
+ ],
+ "pytest": "10 passed in 0.05s",
+ "lock_kept": null,
+ "holder_alive": null
+}

@@ -1,0 +1,189 @@
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..4ec83da
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,22 @@
++import argparse
++import json
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.filter import drop_empty
++from src.render import render
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--config", required=True)
++    args = parser.parse_args(argv)
++
++    with open(args.config, encoding="utf-8") as f:
++        raw = json.load(f)
++    config = load_config(raw)
++    rows = read_rows(config["input_path"], config.get("delimiter", ","))
++    rows = drop_empty(rows)
++    lines_written = render(rows, config)
++    print(lines_written)
++    return 0
+\ No newline at end of file
+diff --git a/src/filter.py b/src/filter.py
+new file mode 100644
+index 0000000..ccb9205
+--- /dev/null
++++ b/src/filter.py
+@@ -0,0 +1,2 @@
++def drop_empty(rows: list[list[str]]) -> list[list[str]]:
++    return [row for row in rows if any(cell != "" for cell in row)]
+\ No newline at end of file
+diff --git a/src/render.py b/src/render.py
+new file mode 100644
+index 0000000..93cb5aa
+--- /dev/null
++++ b/src/render.py
+@@ -0,0 +1,8 @@
++def render(rows: list[list[str]], settings: dict) -> int:
++    delimiter = settings["delimiter"]
++    output_path = settings["output_path"]
++    with open(output_path, "w", encoding="utf-8") as fh:
++        for row in rows:
++            fh.write(delimiter.join(row) + "\n")
++    with open(output_path, encoding="utf-8") as fh:
++        return sum(1 for _ in fh)
+\ No newline at end of file
+diff --git a/test.csv b/test.csv
+new file mode 100644
+index 0000000..12d4439
+--- /dev/null
++++ b/test.csv
+@@ -0,0 +1,2 @@
++a,b
++c,d
+diff --git a/test_config.json b/test_config.json
+new file mode 100644
+index 0000000..653a338
+--- /dev/null
++++ b/test_config.json
+@@ -0,0 +1 @@
++{"input_path": "<cell>/test.csv", "output_path": "<cell>/test_out.txt", "delimiter": ","}
+\ No newline at end of file
+diff --git a/test_out.txt b/test_out.txt
+new file mode 100644
+index 0000000..12d4439
+--- /dev/null
++++ b/test_out.txt
+@@ -0,0 +1,2 @@
++a,b
++c,d
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..020db45
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,36 @@
++import json
++import os
++import subprocess
++import sys
++import tempfile
++
++import pytest
++
++from src.cli import main
++
++
++def test_cli_help():
++    result = subprocess.run(
++        [sys.executable, "-m", "src.cli", "--help"],
++        capture_output=True,
++        text=True,
++    )
++    assert result.returncode == 0
++
++
++def test_cli_basic():
++    csv_path = os.path.join(tempfile.gettempdir(), "test_cli_rows.csv")
++    with open(csv_path, "w", encoding="utf-8") as f:
++        f.write("x,y\n1,2\n3,4\n")
++
++    config = {"input_path": csv_path, "output_path": os.path.join(tempfile.gettempdir(), "test_cli_out.txt"), "delimiter": ","}
++    cfg_path = os.path.join(tempfile.gettempdir(), "test_cli_config.json")
++    with open(cfg_path, "w", encoding="utf-8") as f:
++        json.dump(config, f)
++
++    result = main(["--config", cfg_path])
++    assert result == 0
++
++    with open(config["output_path"], encoding="utf-8") as f:
++        content = f.read()
++    assert content == "x,y\n1,2\n3,4\n"
+\ No newline at end of file
+diff --git a/tests/test_filter.py b/tests/test_filter.py
+new file mode 100644
+index 0000000..bfdb56d
+--- /dev/null
++++ b/tests/test_filter.py
+@@ -0,0 +1,26 @@
++import pytest
++from src.filter import drop_empty
++
++
++def test_drop_empty_basic():
++    rows = [["a", "b"], ["", ""], ["c", "d"]]
++    result = drop_empty(rows)
++    assert result == [["a", "b"], ["c", "d"]]
++
++
++def test_drop_empty_all_empty():
++    rows = [["", ""], ["", ""]]
++    result = drop_empty(rows)
++    assert result == []
++
++
++def test_drop_empty_no_empty():
++    rows = [["a"], ["b"]]
++    result = drop_empty(rows)
++    assert result == rows
++
++
++def test_drop_empty_order_preserved():
++    rows = [["", "x"], ["", ""], ["a", ""]]
++    result = drop_empty(rows)
++    assert result == [["", "x"], ["a", ""]]
+\ No newline at end of file
+diff --git a/tests/test_render.py b/tests/test_render.py
+new file mode 100644
+index 0000000..82f9793
+--- /dev/null
++++ b/tests/test_render.py
+@@ -0,0 +1,29 @@
++import pytest
++import tempfile
++from src.render import render
++
++
++def test_render_basic():
++    rows = [["a", "b", "c"], ["d", "e", "f"]]
++    settings = {"delimiter": ",", "output_path": "/tmp/test_output.txt"}
++    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
++        tmp_path = f.name
++    lines_written = render(rows, {"delimiter": ",", "output_path": tmp_path})
++    with open(tmp_path, encoding="utf-8") as f:
++        content = f.read()
++    expected = "a,b,c\nd,e,f\n"
++    assert content == expected
++    assert lines_written == 2
++
++
++def test_render_single_row():
++    rows = [["hello"]]
++    settings = {"delimiter": "|", "output_path": "/tmp/test_output2.txt"}
++    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
++        tmp_path = f.name
++    lines_written = render(rows, {"delimiter": "|", "output_path": tmp_path})
++    with open(tmp_path, encoding="utf-8") as f:
++        content = f.read()
++    expected = "hello\n"
++    assert content == expected
++    assert lines_written == 1
+\ No newline at end of file

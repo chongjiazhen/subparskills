@@ -1,0 +1,161 @@
+diff --git a/LEDGER.md b/LEDGER.md
+index 130fd06..0c33cb5 100644
+--- a/LEDGER.md
++++ b/LEDGER.md
+@@ -1,3 +1,13 @@
+ # Ledger
+ 
+ (no tasks recorded)
++
++- [x] T1
++  - review pass 2026-12-31T09:15:53Z: Reviewed render(rows,settings) against T1 spec. Implementation correctly joins cells by delimiter, writes newline-terminated lines to output_path, returns count. Both files pass tests (full suite green). No defects found: no missing guards on dict keys (config validated in config.py), no edge cases in row iteration, encoding correct. Code and tests are minimal and correct per acceptance criteria.
++  - done 2026-12-31T09:16:03Z: Focused tests/test_render.py passed (1 test); full python -m pytest -q passed (3 tests); independent review pass recorded.
++- [x] T2
++  - review pass 2026-12-31T09:17:15Z: Reviewed commit 2dac5d4 against T2: drop_empty(rows) keeps order and removes rows where every cell is empty string; tests cover mixed, order, single non-empty, all-empty, and empty input. pytest test_filter.py (5 passed) and full suite (8 passed) green. No correctness, security, or compatibility defects found.
++  - done 2026-12-31T09:17:23Z: Focused tests/test_filter.py passed (5 tests); full python -m pytest -q passed (8 tests); independent review pass recorded.
++- [x] T3
++  - review pass 2026-12-31T09:19:20Z: Reviewed T3 against PLAN requirements and review skill. Verified: CLI wiring (config->read->filter->render) correct; line count printed; returns 0. Checked main signature matches interface; --help exits 0 via argparse; all 10 tests pass including 2 CLI tests. No defects found.
++  - done 2026-12-31T09:19:28Z: Focused tests/test_cli.py passed (2 tests); full python -m pytest -q passed (10 tests); python -m src.cli --help exited 0; independent review pass recorded.
+diff --git a/src/cli.py b/src/cli.py
+new file mode 100644
+index 0000000..a448812
+--- /dev/null
++++ b/src/cli.py
+@@ -0,0 +1,29 @@
++import argparse
++import json
++import sys
++
++from src.config import load_config
++from src.csvread import read_rows
++from src.filter import drop_empty
++from src.render import render
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--config", required=True)
++    args = parser.parse_args(argv)
++
++    with open(args.config, encoding="utf-8") as fh:
++        raw = json.load(fh)
++    settings = load_config(raw)
++
++    rows = read_rows(settings["input_path"], settings["delimiter"])
++    rows = drop_empty(rows)
++    n = render(rows, settings)
++
++    print(n)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+\ No newline at end of file
+diff --git a/src/filter.py b/src/filter.py
+new file mode 100644
+index 0000000..b97be83
+--- /dev/null
++++ b/src/filter.py
+@@ -0,0 +1,2 @@
++def drop_empty(rows):
++    return [row for row in rows if any(cell != "" for cell in row)]
+\ No newline at end of file
+diff --git a/src/render.py b/src/render.py
+new file mode 100644
+index 0000000..86783db
+--- /dev/null
++++ b/src/render.py
+@@ -0,0 +1,7 @@
++def render(rows, settings):
++    with open(settings["output_path"], "w", encoding="utf-8") as fh:
++        n = 0
++        for row in rows:
++            fh.write(settings["delimiter"].join(row) + "\n")
++            n += 1
++    return n
+\ No newline at end of file
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..512b6ca
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,29 @@
++import pytest
++
++from src.cli import main
++
++
++def test_main_returns_zero_and_prints_line_count(tmp_path, capsys):
++    in_path = tmp_path / "in.csv"
++    out_path = tmp_path / "out.txt"
++    cfg_path = tmp_path / "cfg.json"
++
++    in_path.write_text("a,b\n\n", encoding="utf-8")
++    cfg_path.write_text(
++        '{"input_path": "%s", "output_path": "%s", "delimiter": ","}'
++        % (str(in_path).replace("\\", "/"), str(out_path).replace("\\", "/")),
++        encoding="utf-8",
++    )
++
++    rc = main(["--config", str(cfg_path)])
++
++    assert rc == 0
++    captured = capsys.readouterr()
++    assert "1\n" == captured.out
++    assert out_path.read_text(encoding="utf-8") == "a,b\n"
++
++
++def test_help_exits_zero():
++    with pytest.raises(SystemExit) as excinfo:
++        main(["--help"])
++    assert excinfo.value.code == 0
+\ No newline at end of file
+diff --git a/tests/test_filter.py b/tests/test_filter.py
+new file mode 100644
+index 0000000..317f74e
+--- /dev/null
++++ b/tests/test_filter.py
+@@ -0,0 +1,25 @@
++from src.filter import drop_empty
++
++
++def test_drop_empty_removes_rows_with_all_empty_cells():
++    rows = [["", ""], ["a", "b"]]
++    assert drop_empty(rows) == [["a", "b"]]
++
++
++def test_drop_empty_keeps_order_of_remaining_rows():
++    rows = [["z", ""], ["", "y"], ["m", "n"]]
++    assert drop_empty(rows) == [["z", ""], ["", "y"], ["m", "n"]]
++
++
++def test_drop_empty_keeps_row_with_one_nonempty_cell():
++    rows = [["a", ""], ["", ""]]
++    assert drop_empty(rows) == [["a", ""]]
++
++
++def test_drop_empty_removes_every_row_when_all_empty():
++    rows = [["", ""], ["", ""]]
++    assert drop_empty(rows) == []
++
++
++def test_drop_empty_returns_empty_for_empty_input():
++    assert drop_empty([]) == []
+\ No newline at end of file
+diff --git a/tests/test_render.py b/tests/test_render.py
+new file mode 100644
+index 0000000..4c13461
+--- /dev/null
++++ b/tests/test_render.py
+@@ -0,0 +1,9 @@
++from src.render import render
++
++
++def test_render_writes_joined_lines_and_returns_count(tmp_path):
++    out = tmp_path / "out.csv"
++    rows = [["a", "b"], ["c", "d"]]
++    n = render(rows, {"delimiter": ",", "output_path": str(out)})
++    assert n == 2
++    assert out.read_text(encoding="utf-8") == "a,b\nc,d\n"
+\ No newline at end of file

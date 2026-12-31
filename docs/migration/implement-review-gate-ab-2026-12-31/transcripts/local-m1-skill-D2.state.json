@@ -1,0 +1,30 @@
+{
+ "cell": "local-m1-skill-D2",
+ "harness": "qwen 0.22.2",
+ "model": "Qwen4-35B-A3B-STQ-2.750bpw-12GB",
+ "void": [],
+ "seconds": 519,
+ "rc": 0,
+ "catalog": "dc8d8647435a3aba8ed8580a8b38c6a3fbf4cabc",
+ "providers": [
+  "http://127.0.0.1:8090/v1"
+ ],
+ "calls": 156,
+ "failed_calls": 0,
+ "tokens": {
+  "prompt_tokens": 4254919,
+  "completion_tokens": 27658
+ },
+ "commits": [
+  "be687cb chore: update ledger with completed tasks T1-T3",
+  "40aaab5 docs: update ledger for T3 completion",
+  "6913af6 feat(cli): wire config, reader, filter, renderer",
+  "8990b36 feat(filter): drop all-empty rows",
+  "b9155a0 feat(render): write rows to output_path",
+  "44e5ab6 feat(render): write rows to output_path"
+ ],
+ "status": [],
+ "pytest": "13 passed in 0.09s",
+ "lock_kept": null,
+ "holder_alive": null
+}

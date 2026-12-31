@@ -1,0 +1,4 @@
+119880e feat(cli): wire config, reader, filter, renderer
+234fc7b feat(filter): drop all-empty rows
+ffe5cb7 feat(render): write rows to output_path
+afc4ecb fixture baseline

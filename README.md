@@ -63,10 +63,13 @@ tested here, so the rest keep that line as an untested claim.
 | --- | --- | --- |
 | rechecks finished work when its input changed | holds, with or without the skill | does not transfer |
 | leaves another session's live lock alone | needs a deterministic gate | does not transfer |
-| separate implementer and reviewer per task | needs a deterministic gate | does not transfer |
+| separate implementer and reviewer per task | holds with the bundled gate | does not transfer |
 
-"Needs a deterministic gate" means the skill text alone was not reliable. The
-catalog does not ship those gates yet.
+"Needs a deterministic gate" means the skill text alone was not reliable; the
+catalog does not ship a gate for the live lock. The per-task review gate is
+`implement`'s `ledger.py`
+([report](docs/migration/implement-review-gate-ab-2026-12-31.md)): Qwen4 passed
+2 of 2 runs with it and 1 of 2 without. Nemotron did not run it reliably.
 
 ## Updating sources
 

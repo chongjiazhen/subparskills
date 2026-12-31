@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `implement` bundles `ledger.py`, a task ledger that refuses to mark a task done without a recorded passing review. The reviewer records the verdict with a one-time code from a brief the script writes; every call prints the next step. It needs `python` on the path. Red-green with in-tree evidence (`docs/migration/implement-review-gate-ab-2026-12-31.md`): Qwen4-35B-A3B passed 2 of 2 runs on the shipped version against 1 of 2 without it; sonnet kept its dispatch shape in 8 of 8 cells on the two earlier versions; Nemotron 3.5 Lightning 30B did not run the script reliably and stays unsupported. The script proves a review was recorded, not who recorded it. Covered by `tests/test_implement_ledger.py`.
+
 - README gains a tested-compatibility table for `implement` and `verify` on two weaker models (`docs/migration/weak-tier-transfer-ab-2026-12-31.md`; Qwen4-35B-A3B on Qwen Code, Nemotron 3.5 Lightning 30B on OpenCode, 24 cells). Nemotron showed no skill effect. Qwen4 followed the per-task review rule in 1 of 2 runs, which gives ticket 003 a failing baseline. No skill body changed.
 
 - `diagnose` unchanged: a step to look for the same defect elsewhere, cribbed from `poteto/noodle`, was red-green tested and rejected (`docs/migration/diagnose-sibling-ab-2026-12-30.md`; sonnet and haiku, 38 cells). Sonnet already reports every sibling; haiku found look-alikes but missed 17 of 18 siblings on a holdout defect, and 5 of 6 cells reported that none existed.

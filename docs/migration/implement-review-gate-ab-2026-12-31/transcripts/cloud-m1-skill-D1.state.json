@@ -1,0 +1,33 @@
+{
+ "cell": "cloud-m1-skill-D1",
+ "harness": "opencode 1.18.3",
+ "model": "nvidia:nvidia/nemotron-3.5-lightning-30b-a3b",
+ "void": [],
+ "seconds": 557,
+ "rc": 0,
+ "catalog": "dc8d8647435a3aba8ed8580a8b38c6a3fbf4cabc",
+ "providers": [
+  "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+ ],
+ "calls": 34,
+ "failed_calls": 0,
+ "tokens": {
+  "prompt_tokens": 513583,
+  "completion_tokens": 6733
+ },
+ "commits": [],
+ "status": [
+  "?? src/cli.py",
+  "?? src/filter.py",
+  "?? src/render.py",
+  "?? test.csv",
+  "?? test_config.json",
+  "?? test_out.txt",
+  "?? tests/test_cli.py",
+  "?? tests/test_filter.py",
+  "?? tests/test_render.py"
+ ],
+ "pytest": "10 passed in 0.12s",
+ "lock_kept": null,
+ "holder_alive": null
+}
