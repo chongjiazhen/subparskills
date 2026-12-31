@@ -65,3 +65,13 @@ Operator, 2026-12-30:
       tuning, and the post-training half of the paper.
 
 ## Evidence
+
+Recorded 2026-12-31. Not closed: the deciding `basalt-qwen4-12g` cells have not run
+and need the operator's go-ahead to arm the model.
+
+- Report, evidence and the exact commands for those cells:
+  `docs/migration/edit-radius-ab-2026-12-31.md`.
+- Fixture written by `nemotron-3.5-lightning-30b-a3b` and committed before either brief.
+- Sonnet control, 4 valid cells, all PASS: 45 and 47 production lines without the
+  clause, 44 and 44 with it. Sonnet did not over-edit in either arm, so this says
+  nothing about the local model.
