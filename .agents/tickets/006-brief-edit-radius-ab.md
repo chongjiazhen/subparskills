@@ -1,8 +1,8 @@
 # 006: A/B - does an edit-radius cap in the brief contract reduce over-editing
 
-Status: ready-for-agent
-Claimed by: -
-Claimed at: -
+Status: claimed
+Claimed by: claude-opus-5-6
+Claimed at: 2026-12-31T08:13:23Z
 Blocked by: None
 
 ## Outcome
