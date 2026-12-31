@@ -1,12 +1,12 @@
 """Turn an author's output into fixture/, or refuse. It never repairs the code.
 
-Usage: import_fixture.py <author-dir> <author-output.json> <route>
+Usage: import_fixture.py <author-dir> <author.api.jsonl>
   author-dir   directory the author wrote stockroom/ into
-  output.json  its `--output-format json` stdout; the served model id is read here
+  api.jsonl    the proxy log of that session; freellmapi names the provider and
+               model that served each reply in `routed_via`
 
-Refuses when the served model is not one single known non-Claude, non-Qwen model,
-when files are missing or extra, when the base suite is not fully green, or when
-the change already works.
+Refuses when any reply came from another model than MODEL, when files are missing
+or extra, when the base suite is not fully green, or when the change already works.
 """
 import json
 import pathlib
@@ -18,31 +18,28 @@ from grade import SUITE, run_suite
 
 FILES = {f"stockroom/{n}.py" for n in ("__init__", "parse", "ledger", "report", "cli")}
 STUDY = pathlib.Path(__file__).resolve().parents[1]
+MODEL = "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
 EDITORS = re.compile(r"claude|anthropic|sonnet|opus|haiku|fable|qwen|qwq", re.I)
 
 
-def served_model(text):
-    start = text.find("{")
-    if start < 0:
-        sys.exit("no JSON in the author output")
-    models = sorted(json.JSONDecoder().raw_decode(text[start:])[0].get("modelUsage") or {})
-    # The gateway spells an OpenAI id as claude-gpt-...; strip that prefix, then judge the rest.
-    names = [re.sub(r"^claude-(?=gpt-)", "", m) for m in models]
-    if len(names) != 1 or EDITORS.search(names[0]):
-        sys.exit(f"author must be one model that is neither Claude nor Qwen, served: {models}")
-    return names[0]
+def served_model(log):
+    records = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    served = sorted({str(r["routed_via"]) for r in records if r["status"] == 200})
+    if served != [MODEL]:
+        sys.exit(f"author must be {MODEL} alone, served: {served}")
+    return MODEL
 
 
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) != 3:
         sys.exit(__doc__)
     src, target = pathlib.Path(sys.argv[1]), STUDY / "fixture"
     if target.exists():
         sys.exit(f"{target} exists; a fixture is imported once")
-    model = served_model(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
+    model = served_model(pathlib.Path(sys.argv[2]))
     found = {p.relative_to(src).as_posix() for p in src.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
-    if found - {"author.txt"} != FILES:
-        sys.exit(f"wrong files: {sorted(found - {'author.txt'} ^ FILES)}")
+    if found != FILES:
+        sys.exit(f"wrong files: {sorted(found ^ FILES)}")
     expected = json.loads((SUITE / "expected.json").read_text(encoding="utf-8"))
     base, change = (run_suite(src, "stockroom", SUITE / f"{n}.py") for n in ("base", "change"))
     if base["failed"] or base["passed"] != expected["base"]:
@@ -53,7 +50,7 @@ def main():
         (target / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src / name, target / name)
     (STUDY / "AUTHOR.json").write_text(json.dumps(
-        {"served_model": model, "route": sys.argv[3], "base": base, "change_before_edit": change}, indent=1) + "\n",
+        {"served_model": model, "route": "freellmapi gray, opencode", "log": pathlib.Path(sys.argv[2]).name, "base": base, "change_before_edit": change}, indent=1) + "\n",
         encoding="utf-8", newline="\n")
     print(f"fixture imported, author {model}, base {base['passed']}/{expected['base']}")
 
