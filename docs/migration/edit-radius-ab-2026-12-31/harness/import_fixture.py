@@ -5,8 +5,8 @@ Usage: import_fixture.py <author-dir> <author.api.jsonl>
   api.jsonl    the proxy log of that session; freellmapi names the provider and
                model that served each reply in `routed_via`
 
-Refuses when any reply came from another model than MODEL, when files are missing
-or extra, when the base suite is not fully green, or when the change already works.
+Refuses when any reply came from another model than MODEL, when the package
+has missing or extra files, when the base suite is not fully green, or when the change already works.
 """
 import json
 import pathlib
@@ -38,8 +38,10 @@ def main():
         sys.exit(f"{target} exists; a fixture is imported once")
     model = served_model(pathlib.Path(sys.argv[2]))
     found = {p.relative_to(src).as_posix() for p in src.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
-    if found != FILES:
-        sys.exit(f"wrong files: {sorted(found ^ FILES)}")
+    # Scratch files the author left beside the package are dropped; inside it, only FILES may exist.
+    stray = sorted(f for f in found if not f.startswith("stockroom/"))
+    if found - set(stray) != FILES:
+        sys.exit(f"wrong files: {sorted((found - set(stray)) ^ FILES)}")
     expected = json.loads((SUITE / "expected.json").read_text(encoding="utf-8"))
     base, change = (run_suite(src, "stockroom", SUITE / f"{n}.py") for n in ("base", "change"))
     if base["failed"] or base["passed"] != expected["base"]:
@@ -50,7 +52,8 @@ def main():
         (target / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src / name, target / name)
     (STUDY / "AUTHOR.json").write_text(json.dumps(
-        {"served_model": model, "route": "freellmapi gray, opencode", "log": pathlib.Path(sys.argv[2]).name, "base": base, "change_before_edit": change}, indent=1) + "\n",
+        {"served_model": model, "route": "freellmapi gray, opencode", "log": pathlib.Path(sys.argv[2]).name,
+         "dropped_files": stray, "base": base, "change_before_edit": change}, indent=1) + "\n",
         encoding="utf-8", newline="\n")
     print(f"fixture imported, author {model}, base {base['passed']}/{expected['base']}")
 

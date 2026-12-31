@@ -69,7 +69,7 @@ proc = subprocess.Popen(
     [shutil.which("opencode"), "run", "--auto", "--pure", "--format", "json", "-m", model, "--dir", str(cell)],
     cwd=cell, env=env, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 try:
-    err = proc.communicate((HERE.parent / "prompts" / "author.txt").read_bytes(), timeout=540)[1]
+    err = proc.communicate((HERE.parent / "prompts" / "author.txt").read_bytes(), timeout=1500)[1]
 except subprocess.TimeoutExpired:
     subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
     err = proc.communicate()[1]

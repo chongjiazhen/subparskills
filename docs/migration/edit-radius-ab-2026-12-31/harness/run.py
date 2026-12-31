@@ -220,9 +220,11 @@ if proxy:
     replied, models = bool(ok), {cfg["model"]} if ok else set()
 else:
     replied = bool(models)
+# A file tool given the shell's /c/... spelling of the cell writes under C:\\c instead (author attempt 4).
+mangled = pathlib.Path(cell.drive + "/") / cell.drive[0].lower() / cell.relative_to(cell.anchor)
 void = [why for why, hit in (
     ("stub", bool(STUB)), ("timeout", timed_out), ("no reply", not replied),
-    ("wrong model", bool(models - {cfg["model"]})),
+    ("wrote to a mangled path", mangled.exists()), ("wrong model", bool(models - {cfg["model"]})),
     (f"harness rc {proc.returncode}", proc.returncode != 0 and not timed_out)) if hit]
 write("state.json", json.dumps(scrub({
     "cell": name, "harness": version, "model": cfg["model"], "models_seen": sorted(map(str, models)),
