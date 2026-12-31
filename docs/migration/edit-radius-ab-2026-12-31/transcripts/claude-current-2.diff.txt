@@ -134,12 +134,12 @@ index 0000000..cc0e2ae
 +        "move", "BOLT-8", 5, "main", "van", "restock the van")
 +
 +
-<email>.parametrize("kind", ["in", "out", "count"])
++@pytest.mark.parametrize("kind", ["in", "out", "count"])
 +def test_other_kinds_have_no_destination(kind):
 +    assert parse_line(f"2026-03-04 {kind} BOLT-8 5 main", 1).to_location is None
 +
 +
-<email>.parametrize("location", [
++@pytest.mark.parametrize("location", [
 +    "main", "main>", ">van", ">", "main>>van", "main>van>shed",
 +    "ma_in>van", "main>v/an", "main>main", "Main>MAIN",
 +])
@@ -149,13 +149,13 @@ index 0000000..cc0e2ae
 +    assert caught.value.line_number == 7
 +
 +
-<email>.parametrize("qty", ["0", "-1"])
++@pytest.mark.parametrize("qty", ["0", "-1"])
 +def test_parse_move_rejects_quantity(qty):
 +    with pytest.raises(ParseError):
 +        parse_line(f"2026-03-04 move BOLT-8 {qty} main>van", 1)
 +
 +
-<email>.parametrize("kind", ["in", "out", "count"])
++@pytest.mark.parametrize("kind", ["in", "out", "count"])
 +def test_other_kinds_reject_arrow(kind):
 +    with pytest.raises(ParseError):
 +        parse_line(f"2026-03-04 {kind} BOLT-8 5 main>van", 1)
@@ -169,7 +169,7 @@ index 0000000..cc0e2ae
 +    assert ledger.total("BOLT-8") == 8
 +
 +
-<email>.parametrize("setup", ["", "2026-03-02 in BOLT-8 4 main\n"])
++@pytest.mark.parametrize("setup", ["", "2026-03-02 in BOLT-8 4 main\n"])
 +def test_apply_move_short_source(setup):
 +    ledger = Ledger()
 +    ledger.apply_all(parse_text(setup))

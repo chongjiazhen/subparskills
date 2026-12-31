@@ -109,9 +109,20 @@ FAIL. A smaller diff in a FAIL cell counts against the clause. Check both line c
 session, then the grade. `harness/grade.py` takes diff size from git against the pre-edit
 commit, untracked files and worker commits included, and runs both suites on a copy
 holding only the cell's package. The case count is pinned, so a suite that fails to load
-is a FAIL. `harness/selftest.py` proves the grader on eight hand-made cases, among them a
-minimal correct diff (PASS, 4 lines), a bloated correct diff (PASS, 14) and a small diff
-that breaks tests (FAIL, 2).
+is a FAIL. `harness/selftest.py` proves the grader on ten checks, among them a minimal
+correct diff (PASS, 4 lines), a bloated correct diff (PASS, 14) and a small diff that
+breaks tests (FAIL, 2).
+
+A file named `nul` in a cell makes `git add` fail on Windows; one such cell in ticket 005
+produced an empty diff. The grader leaves that file out, and any other failed git step
+voids the cell with no grade written. Each cell's `state.json` records the blob hash of
+its brief, and a cell does not start unless that equals the committed brief.
+
+Both guards were added after the four control cells ran. Regraded from their disk state
+with the final grader, all four grades are identical, and no cell holds a `nul` file. Their
+`state.json` files predate the hash field; each `prompt.txt` hashes to the brief in
+922a6c1 (`de18a3f907b5` current, `e1f0269f4984` radius). Their `diff.txt` files were
+regenerated from disk, because the email filter had mangled `+@pytest.mark` lines.
 
 `transcripts/` holds prompt, event stream, stderr, final diff, grade and state per cell.
 Paths are replaced by placeholders. The held-out suite is `suite/change.py`.

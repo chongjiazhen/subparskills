@@ -132,12 +132,12 @@ index 0000000..97e1af0
 +        "move", "BOLT-8", 5, "main", "van", "restock the van")
 +
 +
-<email>.parametrize("kind", ["in", "out", "count"])
++@pytest.mark.parametrize("kind", ["in", "out", "count"])
 +def test_other_kinds_have_no_destination(kind):
 +    assert parse_line(f"2026-03-04 {kind} BOLT-8 5 main", 1).to_location is None
 +
 +
-<email>.parametrize("text", [
++@pytest.mark.parametrize("text", [
 +    "2026-03-04 move BOLT-8 0 main>van",
 +    "2026-03-04 move BOLT-8 -1 main>van",
 +    "2026-03-04 move BOLT-8 5 main",
@@ -167,7 +167,7 @@ index 0000000..97e1af0
 +    assert ledger.total("BOLT-8") == 5
 +
 +
-<email>.parametrize("stock", ["", "2026-03-02 in BOLT-8 4 main"])
++@pytest.mark.parametrize("stock", ["", "2026-03-02 in BOLT-8 4 main"])
 +def test_ledger_move_overdraw(stock):
 +    ledger = Ledger()
 +    ledger.apply_all(parse_text(stock))

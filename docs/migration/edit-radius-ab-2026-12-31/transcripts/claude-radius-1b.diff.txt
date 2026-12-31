@@ -132,7 +132,7 @@ index 0000000..b92f083
 +        "move", "BOLT-8", 5, "main", "van", "restock the van")
 +
 +
-<email>.parametrize("text", [
++@pytest.mark.parametrize("text", [
 +    "2026-03-04 move BOLT-8 5 main",
 +    "2026-03-04 move BOLT-8 5 >van",
 +    "2026-03-04 move BOLT-8 5 main>",
@@ -165,7 +165,7 @@ index 0000000..b92f083
 +    assert ledger.total("BOLT-8") == 5
 +
 +
-<email>.parametrize("opening", ["", "2026-03-02 in BOLT-8 4 main\n"])
++@pytest.mark.parametrize("opening", ["", "2026-03-02 in BOLT-8 4 main\n"])
 +def test_ledger_move_overdraw(opening):
 +    ledger = Ledger()
 +    ledger.apply_all(parse_text(opening))

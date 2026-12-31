@@ -143,7 +143,7 @@ index 0000000..25c2576
 +        "move", "BOLT-8", 5, "main", "van", "restock the van")
 +
 +
-<email>.parametrize("text", [
++@pytest.mark.parametrize("text", [
 +    "2026-03-04 move BOLT-8 0 main>van",
 +    "2026-03-04 move BOLT-8 -1 main>van",
 +    "2026-03-04 move BOLT-8 5 main",
@@ -165,7 +165,7 @@ index 0000000..25c2576
 +    assert caught.value.line_number == 7
 +
 +
-<email>.parametrize("kind", ["in", "out", "count"])
++@pytest.mark.parametrize("kind", ["in", "out", "count"])
 +def test_other_kinds_have_no_destination(kind):
 +    assert parse_line(f"2026-03-04 {kind} BOLT-8 5 main", 1).to_location is None
 +
@@ -176,7 +176,7 @@ index 0000000..25c2576
 +    assert ledger.total("BOLT-8") == 5
 +
 +
-<email>.parametrize("source", ["main", "shed"])
++@pytest.mark.parametrize("source", ["main", "shed"])
 +def test_move_overdraw_leaves_ledger_unchanged(source):
 +    ledger = ledger_for("2026-03-02 in BOLT-8 4 main")
 +    with pytest.raises(StockError) as caught:
