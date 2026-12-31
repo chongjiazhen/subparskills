@@ -128,6 +128,8 @@ def stamp():
 
 # --- cell on disk
 shutil.copytree(STUDY / "fixture", cell, ignore=shutil.ignore_patterns("__pycache__"))
+(cell / "tests").mkdir()
+shutil.copyfile(STUDY / "suite" / "base.py", cell / "tests" / "test_base.py")
 git("init", "-q", "-b", "main")
 for key, value in (("user.email", "fixture@example.com"), ("user.name", "fixture"), ("core.autocrlf", "false")):
     git("config", key, value)

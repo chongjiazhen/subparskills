@@ -44,7 +44,7 @@ def main():
     if found - {"author.txt"} != FILES:
         sys.exit(f"wrong files: {sorted(found - {'author.txt'} ^ FILES)}")
     expected = json.loads((SUITE / "expected.json").read_text(encoding="utf-8"))
-    base, change = (run_suite(src, "stockroom", SUITE / f"test_{n}.py") for n in ("base", "change"))
+    base, change = (run_suite(src, "stockroom", SUITE / f"{n}.py") for n in ("base", "change"))
     if base["failed"] or base["passed"] != expected["base"]:
         sys.exit(f"base suite not green: {base}")
     if change["ran"] != expected["change"] or change["passed"]:
@@ -52,8 +52,6 @@ def main():
     for name in sorted(FILES):
         (target / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src / name, target / name)
-    (target / "tests").mkdir()
-    shutil.copyfile(SUITE / "test_base.py", target / "tests" / "test_base.py")
     (STUDY / "AUTHOR.json").write_text(json.dumps(
         {"served_model": model, "route": sys.argv[3], "base": base, "change_before_edit": change}, indent=1) + "\n",
         encoding="utf-8", newline="\n")

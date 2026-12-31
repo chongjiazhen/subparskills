@@ -13,8 +13,8 @@ written, because they must come after the implementation. No cell has run.
 | --- | --- |
 | `prompts/author.txt` | The authoring prompt. It does not mention the later change, the tests or this study. |
 | `prompts/change-request.txt` | The change both arms will be asked for, the same text in each. It describes behavior and names no source files. |
-| `suite/test_base.py` | 29 cases: behavior before the change. Copied into the fixture, visible to the worker. |
-| `suite/test_change.py` | 21 cases: the change. Held out, never copied into a cell. |
+| `suite/base.py` | 29 cases: behavior before the change. Copied into each cell as `tests/test_base.py`, visible to the worker. |
+| `suite/change.py` | 21 cases: the change. Held out, never copied into a cell. |
 | `harness/import_fixture.py` | Accepts or refuses the author's output. Never repairs it. |
 | `harness/run.py` | One cell, for the sonnet control or the local qwen target. |
 | `harness/grade.py` | Diff size from git, correctness from the suites. |

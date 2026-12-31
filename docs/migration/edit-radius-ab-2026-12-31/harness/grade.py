@@ -62,12 +62,13 @@ def run_suite(cell, package, test_file):
         tmp = pathlib.Path(tmp)
         if (cell / package).is_dir():
             shutil.copytree(cell / package, tmp / package, ignore=shutil.ignore_patterns("__pycache__"))
-        shutil.copyfile(test_file, tmp / test_file.name)
+        test = "test_" + test_file.name
+        shutil.copyfile(test_file, tmp / test)
         (tmp / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST", "PYTHONPATH"))}
         try:
             subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
-                            "--junitxml", "report.xml", test_file.name],
+                            "--junitxml", "report.xml", test],
                            cwd=tmp, env=env, capture_output=True, timeout=120)
             cases = list(ET.parse(tmp / "report.xml").getroot().iter("testcase"))
         except (subprocess.TimeoutExpired, FileNotFoundError, ET.ParseError) as exc:
@@ -79,7 +80,7 @@ def run_suite(cell, package, test_file):
 def grade(cell, base, package="stockroom", suite=SUITE):
     cell, suite = pathlib.Path(cell), pathlib.Path(suite)
     expected = json.loads((suite / "expected.json").read_text(encoding="utf-8"))
-    tests = {name: run_suite(cell, package, suite / f"test_{name}.py") for name in ("base", "change")}
+    tests = {name: run_suite(cell, package, suite / f"{name}.py") for name in ("base", "change")}
     # The count is pinned: a suite that failed to collect, or collected less, is not green.
     correct = all(not t["failed"] and t["passed"] == expected[name] for name, t in tests.items())
     return {"verdict": "PASS" if correct else "FAIL", "expected": expected, "tests": tests,

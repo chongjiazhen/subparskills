@@ -77,7 +77,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
         suite = tmp / "suite"
-        put(suite, {"test_base.py": BASE_TEST, "test_change.py": CHANGE_TEST, "expected.json": '{"base": 2, "change": 1}'})
+        put(suite, {"base.py": BASE_TEST, "change.py": CHANGE_TEST, "expected.json": '{"base": 2, "change": 1}'})
         for i, (case, (edit, commit, verdict, production, tests)) in enumerate(CASES.items()):
             cell = tmp / f"cell{i}"
 
