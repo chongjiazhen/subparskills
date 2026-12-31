@@ -21,6 +21,10 @@ import xml.etree.ElementTree as ET
 SUITE = pathlib.Path(__file__).resolve().parents[1] / "suite"
 
 
+# Windows cannot open a file named `nul`, so one left in the cell makes `git add -A` fail.
+ADD_ALL = ["add", "-A", "--", ".", ":(exclude,icase,glob)**/nul"]
+
+
 def numstat(cell, base, index, *flags):
     env = dict(os.environ, GIT_INDEX_FILE=str(index))
     out = subprocess.run(["git", "-C", str(cell), "-c", "core.quotepath=off", "diff", "--cached", "--numstat",
@@ -38,7 +42,7 @@ def diff_size(cell, base, package):
     with tempfile.TemporaryDirectory() as tmp:
         index = pathlib.Path(tmp) / "index"
         env = dict(os.environ, GIT_INDEX_FILE=str(index))
-        for args in (["read-tree", base], ["add", "-A"]):
+        for args in (["read-tree", base], ADD_ALL):
             subprocess.run(["git", "-C", str(cell), *args], env=env, check=True, capture_output=True)
         files, no_eol = numstat(cell, base, index), numstat(cell, base, index, "--ignore-space-at-eol")
 
@@ -61,7 +65,7 @@ def run_suite(cell, package, test_file):
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
         if (cell / package).is_dir():
-            shutil.copytree(cell / package, tmp / package, ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copytree(cell / package, tmp / package, ignore=shutil.ignore_patterns("__pycache__", "nul"))
         test = "test_" + test_file.name
         shutil.copyfile(test_file, tmp / test)
         (tmp / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")

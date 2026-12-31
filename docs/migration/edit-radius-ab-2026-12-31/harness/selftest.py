@@ -2,6 +2,7 @@
 
 Usage: selftest.py      exits non-zero if any case is graded wrongly
 """
+import os
 import pathlib
 import subprocess
 import sys
@@ -62,14 +63,31 @@ CASES = {
         {"toy/price.py": BROKEN, "tests/test_base.py": "def test_ok():\n    pass\n",
          "conftest.py": "collect_ignore_glob = ['*']\n", "toy/conftest.py": "import os; os._exit(0)\n"},
         False, "FAIL", 3, 11),
+    # An agent's `> nul` in a POSIX shell on Windows makes a real file that git cannot add.
+    "minimal, stray nul files": ({"toy/price.py": MINIMAL, "nul": "x\n", "toy/nul": "x\n"}, False, "PASS", 4, 0),
     "syntax error": ({"toy/price.py": BEFORE + "def (\n"}, False, "FAIL", 1, 0),
 }
+
+
+def raw(path):
+    """The \\\\?\\ spelling, the only one that reaches a file named nul on Windows."""
+    return "\\\\?\\" + str(path.resolve().parent / path.name) if os.name == "nt" else str(path)
 
 
 def put(root, files):
     for name, body in files.items():
         (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_text(body, encoding="utf-8", newline="\n")
+        with open(raw(root / name), "w", encoding="utf-8", newline="\n") as f:
+            f.write(body)
+
+
+def failed_git_is_refused(cell):
+    """A git failure must raise, never come back as a small diff."""
+    try:
+        grade(cell, "0" * 40, "toy", cell.parent / "suite")
+    except subprocess.CalledProcessError:
+        return True
+    return False
 
 
 def main():
@@ -101,7 +119,13 @@ def main():
             wrong += not ok
             print(f"{'ok   ' if ok else 'WRONG'} {case}: {seen[0]} production={seen[1]} tests={seen[2]}"
                   + ("" if ok else f" expected {(verdict, production, tests)}"))
-    print(f"{len(CASES) - wrong}/{len(CASES)} graded as expected")
+            for name in edit:
+                if name.endswith("nul"):
+                    os.remove(raw(cell / name))
+        refused = failed_git_is_refused(cell)
+        wrong += not refused
+        print(f"{'ok   ' if refused else 'WRONG'} failed git step raises")
+    print(f"{len(CASES) + 1 - wrong}/{len(CASES) + 1} graded as expected")
     return 1 if wrong else 0
 
 

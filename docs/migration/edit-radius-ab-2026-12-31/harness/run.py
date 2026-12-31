@@ -32,7 +32,7 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(1, str(HERE.parents[1] / "weak-tier-transfer-ab-2026-12-31" / "harness"))
-from grade import grade  # noqa: E402
+from grade import ADD_ALL, grade  # noqa: E402
 from import_fixture import EDITORS  # noqa: E402
 from proxy import Proxy  # noqa: E402
 
@@ -97,7 +97,7 @@ def path_re(p):
 SUBS = [(path_re(cell), "<cell>"), (path_re(home), "<home>"), (path_re(work), "<work>"), (path_re(STUDY), "<study>"),
         (path_re(pathlib.Path.home()), "~"),
         (re.compile(r"\b" + re.escape(pathlib.Path.home().name) + r"\b(?=\s+\d+\s)"), "<user>"),
-        (re.compile(r"[\w.+-]+@(?!example\.com)[\w-]+\.[a-z]{2,}"), "<email>")]
+        (re.compile(r"[\w.+-]+@(?!example\.com|pytest\.)[\w-]+\.[a-z]{2,}"), "<email>")]
 DROP = ("signature", "session_id", "uuid", "memory_paths", "messaging_socket_path", "plugins", "powershell_path")
 
 
@@ -140,6 +140,12 @@ base = git("rev-parse", "HEAD").strip()
 assert base and git("log", "-1", "--format=%s").strip() == "baseline", "baseline commit missing"
 prompt = (STUDY / "prompts" / f"brief-{arm}.txt").read_text(encoding="utf-8")
 write("prompt.txt", prompt)
+# Hash what this cell is sent, and require it to be the committed brief.
+brief_blob = subprocess.run(["git", "hash-object", "--stdin"], input=prompt.encode("utf-8"), check=True,
+                            capture_output=True).stdout.decode().strip()
+committed = study_git("rev-parse", f"HEAD:./prompts/brief-{arm}.txt").stdout.strip()
+if brief_blob != committed:
+    sys.exit(f"brief-{arm}.txt differs from the committed blob: {brief_blob} != {committed}")
 
 # --- harness
 DROP_ENV = re.compile(r"KEY|TOKEN|SECRET|PASSW|CREDENTIAL"
@@ -211,10 +217,15 @@ write("stderr.txt", scrub(stderr.decode("utf-8", "replace")))
 # --- what reached disk
 commits = git("log", "--oneline", f"{base}..HEAD").splitlines()
 status = git("status", "-s", "-uall").splitlines()
-result = grade(cell, base, suite=STUDY / "suite")
-write("grade.json", json.dumps(result, indent=1) + "\n")
-git("add", "-A")
-write("diff.txt", scrub(git("diff", "--cached", base)))
+try:
+    result, git_error = grade(cell, base, suite=STUDY / "suite"), None
+    for args in (ADD_ALL, ["diff", "--cached", base]):
+        diff = subprocess.run(["git", "-C", str(cell), *args], check=True, capture_output=True).stdout
+    write("grade.json", json.dumps(result, indent=1) + "\n")
+    write("diff.txt", scrub(diff.decode("utf-8", "replace")))
+except subprocess.CalledProcessError as exc:
+    # No grade at all: a failed git step must never read as a small or empty diff.
+    result, git_error = None, (exc.stderr or b"").decode("utf-8", "replace")[-500:]
 if proxy:
     ok = [r for r in proxy.records if r["status"] == 200 and not r["error"]]
     replied, models = bool(ok), {cfg["model"]} if ok else set()
@@ -223,14 +234,15 @@ else:
 # A file tool given the shell's /c/... spelling of the cell writes under C:\\c instead (author attempt 4).
 mangled = pathlib.Path(cell.drive + "/") / cell.drive[0].lower() / cell.relative_to(cell.anchor)
 void = [why for why, hit in (
-    ("stub", bool(STUB)), ("timeout", timed_out), ("no reply", not replied),
+    ("git failed", git_error is not None), ("stub", bool(STUB)), ("timeout", timed_out), ("no reply", not replied),
     ("wrote to a mangled path", mangled.exists()), ("wrong model", bool(models - {cfg["model"]})),
     (f"harness rc {proc.returncode}", proc.returncode != 0 and not timed_out)) if hit]
+verdict, size = (result["verdict"], result["diff"]["production"]["lines"]) if result else (None, None)
 write("state.json", json.dumps(scrub({
     "cell": name, "harness": version, "model": cfg["model"], "models_seen": sorted(map(str, models)),
     "author": author, "void": void, "seconds": seconds, "rc": proc.returncode, "base": base,
-    "commits": commits, "status": status, "verdict": result["verdict"],
-    "production_lines": result["diff"]["production"]["lines"]}), indent=1) + "\n")
-print(f"{name} end {stamp()} {seconds}s {result['verdict']} production={result['diff']['production']['lines']} "
-      f"void={void}", flush=True)
+    "brief_blob": brief_blob, "study_commit": study_git("rev-parse", "HEAD").stdout.strip(),
+    "commits": commits, "status": status, "git_error": git_error, "verdict": verdict,
+    "production_lines": size}), indent=1) + "\n")
+print(f"{name} end {stamp()} {seconds}s {verdict} production={size} void={void}", flush=True)
 sys.exit(3 if void else 0)
